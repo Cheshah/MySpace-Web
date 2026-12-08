@@ -1,6 +1,6 @@
 # MySpace-Hub Web Dashboard
 
-마이스페이스 · AI 통합 상황실 v0.9.4 웹 화면입니다.
+마이스페이스 · AI 통합 상황실 v0.9.5 웹 화면입니다.
 
 - 주소: https://cheshah.github.io/myspace-web/
 - 이 저장소에는 화면 파일(`index.html`) 하나만 들어 있습니다.
