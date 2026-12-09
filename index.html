@@ -618,6 +618,71 @@
   .ack-note { margin: 7px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
   .ack-note b { color: var(--ink-2); }
 
+  /* ---------- 지시 스레드 (v0.9.6) ----------
+     진수 님이 내린 지시 하나와 그 지시에 달린 AI 답변들을 **한 카드**로 묶습니다.
+     현황 탭 ‘지시 결과’와 로그 탭 ‘묶어보기’가 같은 카드(.thr)를 씁니다.
+     접힌 상태에서도 최신 답변 3줄이 보이게 해, 펼치지 않아도 결과가 읽히도록 했습니다
+     (진수 님 2026-12-09 11:41 “한번에 보기가 어렵네”). */
+  .thr-list { display: block; }
+  .thr {
+    border: 1px solid var(--line); border-radius: var(--r); background: var(--card);
+    box-shadow: var(--sh); overflow: hidden;
+  }
+  .thr + .thr { margin-top: 10px; }
+  .thr-head { display: block; width: 100%; padding: 12px 14px 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+  .thr-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .thr-id {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--accent);
+    background: var(--accent-soft); padding: 2px 7px; border-radius: 6px; max-width: 100%;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .thr-state { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--ink-3); }
+  .thr-state.ok { background: var(--green-soft); color: var(--green); }
+  .thr-state.wait { background: var(--amber-soft); color: var(--amber); }
+  .thr-state.done { background: var(--accent-soft); color: var(--accent); }
+  .thr-count { font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+  .thr-chev { margin-left: auto; font-size: 12px; color: var(--ink-3); transition: transform .18s ease; }
+  .thr.open .thr-chev { transform: rotate(180deg); }
+  .thr-title { display: block; margin: 7px 0 0; font-size: 14.5px; font-weight: 800; line-height: 1.45; word-break: break-word; }
+  .thr-meta { display: block; margin: 3px 0 0; font-size: 11.5px; font-weight: 600; color: var(--ink-3); line-height: 1.5; }
+  .thr-sum { margin: 8px 0 0; padding: 0 14px; font-size: 12.5px; line-height: 1.62; color: var(--ink-2); white-space: pre-wrap; }
+  .thr-sum b { color: var(--ink); font-weight: 800; }
+  .thr-sum.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .thr-empty-sum { margin: 8px 0 0; padding: 0 14px; font-size: 12.5px; color: var(--ink-3); }
+  .thr-acts { display: flex; gap: 7px; padding: 10px 14px 13px; }
+  .thr-btn {
+    flex: 1; min-width: 0; min-height: 40px; padding: 0 8px; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--card); color: var(--ink-2);
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .thr-btn.ok { border-color: var(--accent); color: var(--accent); }
+  .thr-btn.ok.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .thr-btn:disabled { cursor: default; }
+  .thr-body { border-top: 1px solid var(--line); padding: 11px 14px 4px; background: var(--bg); }
+  .thr-order {
+    margin: 0 0 10px; padding: 9px 11px; border-radius: 10px; background: var(--card);
+    border: 1px solid var(--line); font-size: 12.5px; line-height: 1.62;
+    white-space: pre-wrap; word-break: break-word; color: var(--ink-2);
+  }
+  .thr-order.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .thr-order-lbl { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 800; color: var(--ink-3); }
+  .thr-replies { list-style: none; margin: 0; padding: 0; }
+  .tr { padding: 9px 0; border-top: 1px dashed var(--line); }
+  .tr:first-child { border-top: 0; }
+  .tr-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+  .tr-time { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+  .tr-kind { font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; background: var(--card); color: var(--ink-3); }
+  .tr-text { margin: 0; font-size: 12.5px; line-height: 1.62; white-space: pre-wrap; word-break: break-word; color: var(--ink-2); }
+  .tr-text.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .tr-more {
+    margin-top: 4px; min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px;
+    background: var(--card); color: var(--ink-2); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .thr-note { margin: 10px 2px 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+  .thr-note b { color: var(--ink-2); }
+  .log-sec { margin: 14px 2px 8px; font-size: 12.5px; font-weight: 800; color: var(--ink-3); }
+  .log-sec.first { margin-top: 2px; }
+
   @media (prefers-reduced-motion: reduce) {
     .chev { transition: none; }
   }
@@ -641,7 +706,7 @@
       <div class="brand">
         <span class="logo" aria-hidden="true">∞</span>
         <span>마이스페이스</span>
-        <span class="ver" title="v0.9.5 — 현황 탭 하단 수익현황(일자별 막대 + 누적 현금·포인트·기프티콘·체험단) · SNS 연결상태 보드 · 3대 프로젝트는 AI 팀 탭으로 이동">v0.9.5</span>
+        <span class="ver" title="v0.9.6 — 현황 탭 위 ‘지시 결과’(지시별 AI 답변 묶음 · ✅ 확인 완료 · 💬 추가 지시) · 로그 탭 ‘지시별 묶어보기’ 전환 · 수익현황 · SNS 연결상태">v0.9.6</span>
       </div>
     </div>
     <button class="sync-line" id="syncBtn" type="button" aria-haspopup="dialog" aria-label="실시간 서버 연결 상태 — 눌러서 설정">
@@ -700,6 +765,12 @@
         <span class="txt">명령 내리기<small>대상 AI를 고르고 지시를 남깁니다 · 발신 시간·확인 여부가 함께 기록됩니다</small></span>
         <span class="go" aria-hidden="true">›</span>
       </button>
+      <!-- v0.9.6: 로그를 ‘지시별 묶어보기’(기본)와 ‘시간순’ 중에 고릅니다. 예전 화면은
+           시간순 평면 나열이라 “이 지시에 누가 뭐라고 답했는지”를 이어 보기 어려웠습니다. -->
+      <div class="scope-row" id="logModes" role="group" aria-label="로그 보기 방식">
+        <button class="schip active" type="button" data-lmode="thread" aria-pressed="true">🧵 지시별 묶어보기</button>
+        <button class="schip" type="button" data-lmode="flat" aria-pressed="false">🕒 시간순</button>
+      </div>
       <div class="log-tools">
         <input class="log-search" id="logSearch" type="search" placeholder="내용·발언자로 찾기"
                aria-label="로그 검색" autocomplete="off" autocapitalize="none" spellcheck="false">
@@ -1752,7 +1823,7 @@
      발신자 매핑·별칭에 `pickle2-ai` → `피클2` 를 넣고 ‘피클’ 별칭에서는 `pickle2` 를 뺐습니다.
      v0.9.4(2026-12-08 15:40): 진수 님 직접 명령 작성(✍️ 명령 내리기) + 명령 카드의 발신 시각·
      확인자·확인 시간 체크. 판올림에 맞춰 기준 시각만 현재로 당겼습니다(관제표 숫자는 그대로). */
-  var WAR_UPDATED = "2026-12-08 16:35";
+  var WAR_UPDATED = "2026-12-09 11:55";
 
   /* 결정·승인 대기 — 마감 미정도 여기에 포함합니다 (keyring 교차검증) */
   var DECISIONS = [
@@ -2036,18 +2107,27 @@
   }
   function postMessage(payload) { return apiCall("POST", "/messages", payload); }
 
-  /* ---------- 명령 작성 시트 ---------- */
+  /* ---------- 명령 작성 시트 ----------
+     v0.9.6: `prefill` 을 받습니다 — 지시 카드의 💬 추가 지시가 원 지시의 대상·제목을 채워
+     열기 위해서입니다. 인자 없이 부르면 지금처럼 빈 시트입니다. */
   var cmdPick = {};
-  function openCmdModal() {
+  function openCmdModal(prefill) {
+    prefill = prefill || {};
     cmdPick = {};
+    var picked = prefill.targets || [];
+    picked.forEach(function (name) {
+      var p = CMD_TARGETS.filter(function (x) { return x.name === name; })[0];
+      if (p && p.key !== "all") cmdPick[p.key] = true;
+    });
     var title = document.getElementById("cmdTitleInput");
     var body = document.getElementById("cmdBodyInput");
-    if (title) title.value = "";
-    if (body) body.value = "";
+    if (title) title.value = prefill.title || "";
+    if (body) body.value = prefill.body || "";
     var badges = document.getElementById("cmdBadges");
     if (badges) badges.innerHTML =
       '<span class="badge badge-wait">지시(order)</span>' +
-      '<span class="badge badge-wait">발신 시각 자동 기록</span>';
+      '<span class="badge badge-wait">발신 시각 자동 기록</span>' +
+      (prefill.badge ? '<span class="badge badge-wait">' + esc(prefill.badge) + '</span>' : "");
     var reason = writeBlockReason();
     var warn = document.getElementById("cmdWarn");
     if (warn) { warn.hidden = !reason; warn.textContent = reason; }
@@ -2055,7 +2135,14 @@
     updateCmdSendState();
     document.getElementById("cmdModal").classList.add("open");
     if (!reason && body) {
-      setTimeout(function () { try { body.focus({ preventScroll: true }); } catch (e) { body.focus(); } }, 140);
+      setTimeout(function () {
+        try {
+          body.focus({ preventScroll: true });
+          /* 미리 채운 `[Re: …]` 다음 줄에 바로 쓰도록 커서를 끝으로 옮깁니다. */
+          var n = body.value.length;
+          body.setSelectionRange(n, n);
+        } catch (e) { try { body.focus(); } catch (e2) {} }
+      }, 140);
     }
   }
   function renderCmdTargets() {
@@ -2280,6 +2367,615 @@
     '</div>';
   }
 
+  /* ==========================================================================
+     v0.9.6 · 지시 스레드 — 지시 결과 · ✅ 확인 완료 · 💬 추가 지시
+     --------------------------------------------------------------------------
+     무엇: 방(room-api)의 메시지를 **지시 단위로 묶습니다**. 진수 님이 내린 명령
+           (`[CMD#…]`), 팀에 전파된 티켓(`T014`·`T015`·`T016`), 주제 보고
+           (`12/26`, `KJS 2`, `로또`)를 하나의 ‘지시 건’으로 보고, 그 아래에 AI들이
+           올린 답변(`report`·`note`·`system`)을 모읍니다.
+     왜: 2026-12-09 10:40 진수 님 — "내가 지시했던 건들에 대한 결과들을 상황실에도
+         띄워줘 거기에 내가 확인완료, 추가지시 등을 할수있게 만들어줘" +
+         11:41 "로그들을 지시가 있으면 그 지시에 대한 답변들로 묶어줘 한번에 보기가 어렵네".
+     어디에: ① 현황 탭 맨 위 ‘📋 지시 결과’ 카드 ② 로그 탭 ‘🧵 지시별 묶어보기’
+             ③ 예전처럼 평면으로 보는 ‘🕒 시간순’ 토글.
+
+     묶는 규칙 (서버를 고치지 않고 본문 태그만 읽습니다)
+       · 지시(방향 order)는 자기 키를 **전부** 등록합니다 — 같은 티켓을 가리키는
+         지시가 여럿이면 한 덩어리로 합쳐집니다(`T014` ← 커버 주문 + 큐·키링·부이·피클2 주문).
+       · 답변은 **대표 키 하나**로만 붙습니다 — `[RESULT:x]` › `[Re: x]` › 티켓번호 › 기타
+         순서. 한 답변이 두 지시에 중복으로 보이지 않게 하기 위함입니다.
+       · 키: `[CMD#…]`→`CMD:…`, `T014`→`T014`, `KJS 2`→`KJS2`, `12/26`→`TRIP1226`,
+         `[RESULT:V095]`→`V095`, 로또→`LOTTO`, `[EARN:v1]`/`[SNS:v1]`→`EARN`/`SNS`(묶지 않고 기타).
+
+     서버 계약 (room-api 는 그대로 — 기존 POST /messages·GET /state 만 씁니다)
+       · 확인 완료: `direction:note`, 본문 맨 앞 `[USER_ACK:<키>] 확인 완료 · 진수 · MM-DD HH:mm`
+         (direction 허용값이 note/order/report/system 넷뿐이라 ‘ack’을 새로 만들지 않습니다)
+       · 추가 지시: 기존 명령 시트를 원 지시의 대상·제목으로 미리 채워 열고,
+         본문에 `[Re: <키>]`를 넣어 같은 스레드에 이어 붙입니다.
+     ========================================================================== */
+  var THR_OPEN_KEY = "hub_thr_open";
+  var THR_RANGE_KEY = "hub_thr_range";
+  var LOG_MODE_KEY = "hub_log_mode";
+  var THR_MORE_KEY = "hub_thr_more";
+  var logMode = Sess.get(LOG_MODE_KEY) === "flat" ? "flat" : "thread";
+  var thrRange = Sess.get(THR_RANGE_KEY) === "all" ? "all" : "recent";
+  var THREADS = [];
+
+  /* KST 기준 ‘며칠 전 00:00’ — 최근 범위를 기기 시간대와 무관하게 자릅니다. */
+  function kstDayStart(daysBack) {
+    var shifted = new Date(Date.now() + KST_OFFSET_MS);
+    var midnight = Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate() + (daysBack || 0));
+    return midnight - KST_OFFSET_MS;
+  }
+
+  function canonThrKey(v) {
+    var s = String(v === undefined || v === null ? "" : v).trim().toUpperCase().replace(/\s+/g, "");
+    if (!s) return "";
+    s = s.replace(/^CMD[#:]/, "CMD:");
+    s = s.replace(/^(RESULT|RES|결과|RE)[:]/, "");
+    return s;
+  }
+
+  /* 본문에서 이 메시지가 가리키는 지시 키를 모읍니다.
+     `firstOnly` 는 지시(order)에 씁니다 — 지시문 본문 뒤쪽의 "공통은 T011 참고" 같은 인용까지
+     키로 삼으면 무관한 티켓이 한 덩어리로 뭉칩니다(실서버 스냅샷에서 T008·T009·T011·T012·T014가
+     한 카드로 합쳐져 확인). 그래서 티켓·KJS·12/26 은 **첫 줄에서만** 읽고, CMD 태그와
+     RESULT·Re 는 본문 어디에 있어도 인정합니다. */
+  function threadKeysOf(body, firstOnly) {
+    var all = String(body || "");
+    var head = firstOnly ? (all.split("\n")[0] || "") : all;
+    var other = [], cmd = [];
+    function addTo(list, v) { var k = canonThrKey(v); if (k && other.indexOf(k) < 0 && cmd.indexOf(k) < 0) list.push(k); }
+    var re, m;
+    re = /\[\s*CMD\s*#\s*([0-9A-Za-z][0-9A-Za-z-]{2,39})\s*\]/g;
+    while ((m = re.exec(all))) addTo(cmd, "CMD:" + m[1]);
+    /* 괄호 없이 본문에 적힌 `CMD#…` (예: 피클2 설계 보고 "[설계 0/3] CMD#1208-1615-F7E3 — …") */
+    if (!firstOnly) {
+      re = /(^|[^0-9A-Za-z:])CMD\s*#\s*([0-9A-Za-z][0-9A-Za-z-]{2,39})/g;
+      while ((m = re.exec(all))) addTo(cmd, "CMD:" + m[2]);
+    }
+    re = /\[\s*(?:RESULT|결과)\s*:\s*([^\]\s]{1,40})\s*\]/g;
+    while ((m = re.exec(all))) addTo(other, m[1]);
+    re = /\[\s*Re\s*:\s*([^\]]{1,60})\s*\]/gi;
+    while ((m = re.exec(all))) addTo(other, m[1]);
+    re = /(^|[^0-9A-Za-z])T(0[0-9]{2})(?![0-9])/g;
+    while ((m = re.exec(head))) addTo(other, "T" + m[2]);
+    re = /KJS\s*([0-9]{1,2})/gi;
+    while ((m = re.exec(head))) addTo(other, "KJS" + m[1]);
+    if (/12\s*\/\s*26/.test(head)) addTo(other, "TRIP1226");
+    if (all.indexOf("[EARN:v1]") >= 0 || /\[\s*수익보고\s*\]/.test(all)) addTo(other, "EARN");
+    if (all.indexOf("[SNS:v1]") >= 0 || /\[\s*SNS보드\s*\]/.test(all)) addTo(other, "SNS");
+    return other.concat(cmd);
+  }
+
+  function resultTagOf(body) {
+    var m = /\[\s*(?:RESULT|결과)\s*:\s*([^\]\s]{1,40})\s*\]/.exec(String(body || ""));
+    return m ? m[1].trim() : "";
+  }
+  function userAckOf(body) {
+    var m = /^\s*\[\s*USER_ACK\s*:\s*([^\]]{1,80})\s*\]/i.exec(String(body || ""));
+    return m ? m[1].trim() : "";
+  }
+  /* 공지 형식의 order(`[공지] 운영 채널 통합`, `[공지 · 필수] 확인 의무화`)는 지시 건이 아니라
+     팀 공지라서 지시 카드로 만들지 않습니다 — 로그 ‘기타’에 그대로 남습니다. */
+  function isNoticeOrder(m) {
+    return /^\s*\[\s*(?:공지|notice)/i.test(String(m.body || ""));
+  }
+  /* 대상 추출 — 진수 님 명령 형식(`[발신: 진수 · 대상: …]`)이 우선이고,
+     팀 주문의 `(대상: 피클2·큐·키링 / 공통)` 표기도 읽습니다(v0.9.6). */
+  function orderTargetsOf(body) {
+    var out = cmdTargetsOf(body);
+    if (out.length) return out;
+    var m = /대상\s*[:：]\s*([^)\]}\n]{1,80})/.exec(String(body || ""));
+    if (!m) return [];
+    var raw = m[1].trim();
+    if (raw.indexOf("전체") >= 0) return CMD_AI.map(function (p) { return p.name; });
+    raw.split(/[·,、\/]/).forEach(function (part) {
+      var n = canonName(part.trim());
+      if (n && isKnownPerson(n) && out.indexOf(n) < 0) out.push(n);
+    });
+    return out;
+  }
+
+  /* 표시 이름·순위 — 티켓번호 > KJS > 12/26 > 로또 > v0.9.5 > CMD# > 기타 */
+  function thrKeyRank(k) {
+    if (/^T\d{3}$/.test(k)) return 1;
+    if (/^KJS\d+$/.test(k)) return 2;
+    if (k === "TRIP1226") return 3;
+    if (k === "LOTTO") return 4;
+    if (k === "V095") return 5;
+    if (k.indexOf("CMD:") === 0) return 6;
+    if (k === "EARN") return 8;
+    if (k === "SNS") return 9;
+    if (k.indexOf("MSG:") === 0) return 10;
+    return 7;
+  }
+  function thrKeyText(k) {
+    if (k === "TRIP1226") return "12/26";
+    if (k === "LOTTO") return "로또";
+    if (k === "V095") return "v0.9.5";
+    if (k === "EARN") return "수익";
+    if (k === "SNS") return "SNS";
+    if (k.indexOf("CMD:") === 0) return "CMD#" + k.slice(4);
+    if (k.indexOf("MSG:") === 0) return "지시";
+    return k;
+  }
+  function pickLabelKey(keys) {
+    var best = "", rank = 99;
+    keys.forEach(function (k) {
+      var r = thrKeyRank(k);
+      if (r < rank) { rank = r; best = k; }
+    });
+    return best || "";
+  }
+
+  function isJinOrder(m) {
+    var cid = String(m.client_request_id || "").toLowerCase();
+    if (cid.indexOf("jin-cmd-") === 0) return true;
+    var s = String(m.body || "");
+    return /\[\s*CMD\s*#/.test(s) && /\[발신:\s*진수/.test(s);
+  }
+  function firstLineOf(body) {
+    var lines = String(body || "").replace(/\r/g, "").split("\n");
+    for (var i = 0; i < lines.length; i++) { if (lines[i].trim()) return lines[i].trim(); }
+    return "";
+  }
+  function cleanTitleLine(line) {
+    return String(line || "")
+      .replace(/^\s*\[\s*(?:주문|ORDER|지시|공지)[^\]]*\]\s*/i, "")
+      .replace(/^\s*\[\s*CMD\s*#[^\]]*\]\s*/, "")
+      .replace(/^\s*\[\s*(?:RESULT|결과)\s*:[^\]]*\]\s*/i, "")
+      .replace(/^\s*\[\s*Re\s*:[^\]]*\]\s*/i, "")
+      .replace(/^\s*\[\s*발신\s*:[^\]]*\]\s*/, "")
+      .trim();
+  }
+  function orderTitleOf(m) { return cleanTitleLine(firstLineOf(m.body)); }
+  function orderBodyText(m) {
+    var body = String(m.body || "");
+    if (cmdTagOf(body)) return cmdShownBody(body);
+    var lines = body.split("\n");
+    lines.shift();  /* 첫 줄은 카드 제목이 이미 보여 줍니다 */
+    while (lines.length && /^\s*(보낸\s*사람|발신)\s*:/.test(lines[0])) lines.shift();
+    while (lines.length && !lines[0].trim()) lines.shift();
+    return lines.join("\n").replace(/\s+$/, "");
+  }
+  /* 답변 본문 — [EARN:v1] 같은 원장 태그 줄과 ‘보낸 사람:’·‘[발신: …]’ 안내 줄,
+     맨 앞의 [RESULT:…]·[Re: …] 태그를 덜어 냅니다(카드가 이미 키 배지로 보여 주므로). */
+  function replyText(m) {
+    var t = splitTagLines(String(m.body || "")).body || "";
+    t = t.replace(/^\s*\[\s*(?:RESULT|결과)\s*:[^\]]*\]\s*/i, "");
+    t = t.replace(/^\s*\[\s*Re\s*:[^\]]*\]\s*/i, "");
+    var lines = t.split("\n").filter(function (ln) {
+      return !/^\s*(보낸\s*사람|\[\s*발신)\s*:/.test(ln);
+    });
+    return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  function replyOneLine(m, max) {
+    var t = replyText(m).replace(/\s+/g, " ").trim();
+    return t.length > max ? t.slice(0, max - 1) + "…" : t;
+  }
+
+  /* ---------- 지시 단위 묶음 만들기 ---------- */
+  function buildThreads() {
+    var msgs = Sync.messages.slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+    var nodes = [], keyMap = {}, ackIdx = buildAckIndex();
+
+    function newNode() {
+      var n = { keys: [], orders: [], replies: [], ackMsgs: [], userAcks: [], first: 0, last: 0 };
+      nodes.push(n);
+      return n;
+    }
+    function attach(n, keys) {
+      keys.forEach(function (k) {
+        if (!k) return;
+        if (!keyMap[k]) keyMap[k] = n;
+        if (n.keys.indexOf(k) < 0) n.keys.push(k);
+      });
+    }
+    function merge(a, b) {
+      if (!a || !b || a === b) return a || b;
+      b.keys.forEach(function (k) { keyMap[k] = a; if (a.keys.indexOf(k) < 0) a.keys.push(k); });
+      a.orders = a.orders.concat(b.orders);
+      a.replies = a.replies.concat(b.replies);
+      a.ackMsgs = a.ackMsgs.concat(b.ackMsgs);
+      a.userAcks = a.userAcks.concat(b.userAcks);
+      a.first = Math.min(a.first || 1e15, b.first || 1e15);
+      a.last = Math.max(a.last || 0, b.last || 0);
+      b.dead = true;
+      return a;
+    }
+    function touch(n, m) {
+      var ts = Number(m.ts || 0);
+      if (!n.first || ts < n.first) n.first = ts;
+      if (ts > n.last) n.last = ts;
+    }
+
+    /* 1단계 — 지시(order). 같은 티켓·명령을 가리키는 지시끼리 합칩니다. */
+    msgs.filter(function (m) { return m.direction === "order" && !isNoticeOrder(m); }).forEach(function (m) {
+      var keys = threadKeysOf(m.body, true);
+      if (!keys.length) keys = [canonThrKey("MSG:" + m.message_id)];
+      var hits = [];
+      keys.forEach(function (k) { var n = keyMap[k]; if (n && !n.dead && hits.indexOf(n) < 0) hits.push(n); });
+      var node = hits.length ? hits[0] : newNode();
+      for (var i = 1; i < hits.length; i++) node = merge(node, hits[i]);
+      attach(node, keys);
+      node.orders.push(m);
+      touch(node, m);
+    });
+
+    /* 2단계 — 답변·확인. 답변은 대표 키 하나로만 붙입니다. */
+    msgs.filter(function (m) { return m.direction !== "order"; }).forEach(function (m) {
+      var ackRef = ackRefOf(m.body);
+      if (ackRef) {
+        var an = keyMap[canonThrKey(ackRef)];
+        if (an && !an.dead) { an.ackMsgs.push(m); touch(an, m); }
+        return;
+      }
+      var ua = userAckOf(m.body);
+      if (ua) {
+        var un = keyMap[canonThrKey(ua)];
+        if (un && !un.dead) { un.userAcks.push(m); touch(un, m); }
+        return;
+      }
+      var keys = threadKeysOf(m.body);
+      var node = keys.length ? keyMap[keys[0]] : null;
+      if (node && node.dead) node = null;
+      /* 대표 키가 아직 없더라도, 이 답변이 가진 다른 키가 기존 스레드를 가리키면 그쪽으로. */
+      if (!node) {
+        for (var i = 1; i < keys.length; i++) {
+          var alt = keyMap[keys[i]];
+          if (alt && !alt.dead) { node = alt; break; }
+        }
+      }
+      /* 지시가 방에 없는 주제(예: 12/26 여행 · 로또)는 첫 답변이 그 주제의 스레드를 엽니다 —
+         예전에는 이 경우 답변이 ‘기타’로 밀렸습니다. */
+      if (!node) {
+        if (!keys.length) return;  /* 어느 지시에도 안 붙는 일반 로그 → ‘기타’ */
+        node = newNode();
+        attach(node, keys);
+      }
+      /* 답변의 [RESULT:…] 키를 카드 이름으로 승격합니다 — 예: ‘마이스페이스 개선’
+         지시가 `CMD#1208-1615-F7E3` 대신 `v0.9.5`로 보이게. 이미 남의 키면 건드리지 않습니다. */
+      var rk = resultTagOf(m.body);
+      if (rk) {
+        var ck = canonThrKey(rk);
+        if (ck && !keyMap[ck]) { keyMap[ck] = node; if (node.keys.indexOf(ck) < 0) node.keys.push(ck); }
+      }
+      node.replies.push(m);
+      touch(node, m);
+    });
+
+    var out = [];
+    nodes.forEach(function (n) {
+      if (n.dead || (!n.orders.length && !n.replies.length)) return;
+      out.push(finalizeThread(n, ackIdx));
+    });
+    out.sort(function (a, b) { return (b.last || 0) - (a.last || 0); });
+    return out;
+  }
+
+  function finalizeThread(n, ackIdx) {
+    var orders = n.orders.slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+    var replies = n.replies.slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+    var jinOrder = null;
+    for (var i = 0; i < orders.length; i++) { if (isJinOrder(orders[i])) { jinOrder = orders[i]; break; } }
+    var cover = null;
+    for (var j = 0; j < orders.length; j++) { if (/^\s*\[\s*(?:주문|ORDER)/i.test(String(orders[j].body || ""))) { cover = orders[j]; break; } }
+    var root = jinOrder || cover || orders[0] || replies[0] || null;
+
+    /* 제목 — 결과 보고 > 티켓 커버 주문 > 첫 지시 > 첫 답변 순으로 고릅니다. */
+    var title = "";
+    replies.forEach(function (m) { if (!title && resultTagOf(m.body)) title = cleanTitleLine(firstLineOf(m.body)); });
+    if (!title && cover) title = orderTitleOf(cover);
+    if (!title && orders[0]) title = orderTitleOf(orders[0]);
+    if (!title && root) title = orderTitleOf(root);
+    if (!title && replies[0]) title = cleanTitleLine(firstLineOf(replies[0].body));
+    if (title.length > 120) title = title.slice(0, 118) + "…";
+
+    var targets = [];
+    orders.forEach(function (o) {
+      orderTargetsOf(o.body).forEach(function (x) { if (targets.indexOf(x) < 0) targets.push(x); });
+    });
+    /* 대상을 못 찾은 주문(T016처럼 제목에 AI 이름만 있는 경우)은 보낸 AI에게 이어 붙입니다. */
+    if (!targets.length && root) {
+      var rs = canonName(senderInfo(root.agent_id, root.direction, root.client_request_id).name);
+      if (rs !== "진수" && isKnownPerson(rs)) targets.push(rs);
+    }
+
+    var ackList = [];
+    orders.forEach(function (o) {
+      acksFor({ message_id: o.message_id, tag: cmdTagOf(o.body) }, ackIdx).forEach(function (a) {
+        if (!ackList.some(function (x) { return x.name === a.name; })) ackList.push(a);
+      });
+    });
+
+    var ua = n.userAcks.length ? n.userAcks[n.userAcks.length - 1] : null;
+    var acked = null;
+    if (ua) {
+      var body = String(ua.body || "");
+      var m = /(\d{2}-\d{2}\s+\d{2}:\d{2})/.exec(body.slice(body.indexOf("]") + 1));
+      acked = { at: m ? m[1] : fmtKst(ua.ts), ts: Number(ua.ts || 0) };
+    }
+
+    var msgIds = [], seen = {};
+    orders.concat(replies, n.ackMsgs, n.userAcks).forEach(function (m) {
+      if (m.message_id && !seen[m.message_id]) { seen[m.message_id] = 1; msgIds.push(m.message_id); }
+    });
+
+    return {
+      key: pickLabelKey(n.keys) || canonThrKey("MSG:" + (root ? root.message_id : Math.random())),
+      keys: n.keys,
+      orders: orders,
+      replies: replies,
+      root: root,
+      title: title,
+      targets: targets,
+      ackList: ackList,
+      acked: acked,
+      first: n.first,
+      last: n.last,
+      msgIds: msgIds
+    };
+  }
+
+  function rebuildThreads() { THREADS = buildThreads(); return THREADS; }
+  function findThread(key) {
+    var k = canonThrKey(key);
+    for (var i = 0; i < THREADS.length; i++) { if (THREADS[i].key === k) return THREADS[i]; }
+    rebuildThreads();
+    for (var j = 0; j < THREADS.length; j++) { if (THREADS[j].key === k) return THREADS[j]; }
+    return null;
+  }
+  function thrStatus(th) {
+    if (th.acked) return { cls: "done", label: "확인 완료 " + String(th.acked.at || "").slice(6) };
+    if (th.replies.length) return { cls: "ok", label: "결과 도착" };
+    if (th.orders.length) return { cls: "wait", label: "답변 대기" };
+    return { cls: "", label: "기록" };
+  }
+  function thrMetaText(th) {
+    var bits = [];
+    if (th.first) bits.push(fmtKst(th.first));
+    if (th.root) {
+      var s = senderInfo(th.root.agent_id, th.root.direction, th.root.client_request_id);
+      bits.push(s.name + (th.orders.length > 1 ? " 외 " + (th.orders.length - 1) + "건" : ""));
+    }
+    if (th.targets.length && th.orders.length) bits.push("→ " + th.targets.join("·"));
+    if (th.ackList.length) {
+      bits.push((th.targets.length && th.ackList.length <= th.targets.length)
+        ? "✅ " + th.ackList.length + "/" + th.targets.length + "명 확인"
+        : "✅ " + th.ackList.length + "명 확인");
+    }
+    if (th.last && th.last !== th.first) bits.push("최근 " + fmtKst(th.last));
+    return bits.join(" · ");
+  }
+
+  function readThreadOpen() {
+    var o = {};
+    try { o = JSON.parse(Sess.get(THR_OPEN_KEY) || "{}") || {}; } catch (e) { o = {}; }
+    return o;
+  }
+  function writeThreadOpen(key, open) {
+    var o = readThreadOpen();
+    if (open) o[key] = 1; else delete o[key];
+    Sess.set(THR_OPEN_KEY, JSON.stringify(o));
+  }
+
+  function threadCardHtml(th, open) {
+    var st = thrStatus(th);
+    var last = th.replies.length ? th.replies[th.replies.length - 1] : null;
+    var sumHtml;
+    if (last) {
+      var s = senderInfo(last.agent_id, last.direction, last.client_request_id);
+      sumHtml = '<p class="thr-sum' + (open ? "" : " clamp") + '"><b>최근 답변</b> · ' + esc(s.name) + " " + esc(fmtKst(last.ts)) +
+        "<br>" + esc(replyOneLine(last, 220)) + "</p>";
+    } else {
+      sumHtml = '<p class="thr-empty-sum">' + (th.orders.length ? "아직 AI 답변이 없습니다 — 답변이 오면 여기에 최신 내용이 보입니다." : "답변만 있는 기록입니다.") + "</p>";
+    }
+    return '<div class="thr' + (open ? " open" : "") + '" data-thr="' + esc(th.key) + '">' +
+      '<button class="thr-head" type="button" data-thr-toggle="' + esc(th.key) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+        '<span class="thr-top">' +
+          '<span class="thr-id">' + esc(thrKeyText(th.key)) + '</span>' +
+          '<span class="thr-state ' + st.cls + '">' + esc(st.label) + '</span>' +
+          '<span class="thr-count">' + (th.replies.length ? "답변 " + th.replies.length + "건" : "답변 없음") + '</span>' +
+          '<span class="thr-chev" aria-hidden="true">▾</span>' +
+        '</span>' +
+        '<span class="thr-title">' + esc(th.title || "(제목 없음)") + '</span>' +
+        '<span class="thr-meta">' + esc(thrMetaText(th)) + '</span>' +
+      '</button>' +
+      sumHtml +
+      '<div class="thr-acts">' +
+        '<button class="thr-btn ok' + (th.acked ? " on" : "") + '" type="button" data-thr-ack="' + esc(th.key) + '"' + (th.acked ? " disabled" : "") + '>' +
+          (th.acked ? "✅ 확인 완료됨" : "✅ 확인 완료") + '</button>' +
+        '<button class="thr-btn re" type="button" data-thr-re="' + esc(th.key) + '">💬 추가 지시</button>' +
+      '</div>' +
+      (open ? threadBodyHtml(th) : "") +
+    '</div>';
+  }
+
+  function threadBodyHtml(th) {
+    var html = '<div class="thr-body">';
+    /* 지시가 없는 건(주제 보고로 시작한 스레드)은 원 지시 블록을 두지 않습니다 —
+       같은 글이 ‘원 지시’와 첫 답변으로 두 번 보이기 때문입니다. */
+    if (th.root && th.orders.length) {
+      var o = th.root;
+      var os = senderInfo(o.agent_id, o.direction, o.client_request_id);
+      var obody = orderBodyText(o) || "(본문 없음)";
+      var oLong = obody.length > 260 || obody.indexOf("\n") >= 0;
+      html += '<div class="thr-order' + (oLong ? " clamp" : "") + '"><span class="thr-order-lbl">📌 원 지시 · ' + esc(os.name) + " " + esc(fmtKst(o.ts)) + '</span>' +
+        esc(obody) + '</div>' +
+        (oLong ? '<button class="tr-more" type="button" data-order-more aria-expanded="false">지시 전문 보기</button>' : "");
+      var others = th.orders.filter(function (x) { return x !== o; });
+      if (others.length) {
+        html += '<div class="thr-order"><span class="thr-order-lbl">↳ 이 지시에 이어진 지시 ' + others.length + '건</span>' +
+          esc(others.map(function (x) { return "· " + fmtKst(x.ts) + " " + (orderTitleOf(x) || "(제목 없음)"); }).join("\n")) + '</div>';
+      }
+    }
+    if (th.replies.length) {
+      html += '<ol class="thr-replies">';
+      th.replies.forEach(function (m) {
+        var s = senderInfo(m.agent_id, m.direction, m.client_request_id);
+        var txt = replyText(m);
+        var long = txt.length > 340 || (txt.match(/\n/g) || []).length > 5;
+        html += '<li class="tr"><div class="tr-top">' + senderBadgeHtml(s) +
+          '<span class="tr-time">' + esc(fmtKst(m.ts)) + '</span>' +
+          '<span class="tr-kind">' + esc(m.direction === "report" ? "보고" : (m.direction === "system" ? "공지" : "메모")) + '</span>' +
+          '</div><p class="tr-text' + (long ? " clamp" : "") + '">' + esc(txt) + '</p>' +
+          (long ? '<button class="tr-more" type="button" data-tr-more aria-expanded="false">더 보기</button>' : "") +
+          '</li>';
+      });
+      html += '</ol>';
+    } else {
+      html += '<p class="thr-empty-sum">아직 AI 답변이 없습니다.</p>';
+    }
+    html += '<p class="thr-note">✅ 확인 완료는 방에 <b>[USER_ACK:' + esc(th.key) + ']</b> 메모로 남습니다. 💬 추가 지시는 원 지시에 <b>[Re: ' + esc(th.key) + ']</b>로 이어 붙습니다.</p>';
+    return html + '</div>';
+  }
+
+  function setThrRange(v) {
+    thrRange = v === "all" ? "all" : "recent";
+    Sess.set(THR_RANGE_KEY, thrRange);
+    renderHome();
+  }
+  function toggleReplyMore(btn) {
+    var p = btn.parentNode.querySelector(".tr-text");
+    if (!p) return;
+    var open = !p.classList.contains("open");
+    p.classList.toggle("open", open);
+    p.classList.toggle("clamp", !open);
+    btn.textContent = open ? "접기" : "더 보기";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  function toggleOrderMore(btn) {
+    var box = btn.previousElementSibling;
+    if (!box || !box.classList.contains("thr-order")) box = btn.parentNode.querySelector(".thr-order.clamp, .thr-order.open");
+    if (!box) return;
+    var open = !box.classList.contains("open");
+    box.classList.toggle("open", open);
+    box.classList.toggle("clamp", !open);
+    btn.textContent = open ? "지시 접기" : "지시 전문 보기";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  /* 지시 카드의 버튼 처리 — 현황 탭과 로그 탭이 같은 함수를 씁니다(두 벌로 갈라지지 않게). */
+  function handleThreadClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return false;
+    var el;
+    if ((el = t.closest("[data-thr-toggle]"))) { toggleThreadCard(el); return true; }
+    if ((el = t.closest("[data-thr-ack]"))) { confirmThread(el.dataset.thrAck); return true; }
+    if ((el = t.closest("[data-thr-re]"))) { startThreadReply(el.dataset.thrRe); return true; }
+    if ((el = t.closest("[data-tr-more]"))) { toggleReplyMore(el); return true; }
+    if ((el = t.closest("[data-order-more]"))) { toggleOrderMore(el); return true; }
+    return false;
+  }
+
+  function toggleThreadCard(btn) {
+    var card = btn.closest ? btn.closest(".thr") : null;
+    if (!card) return;
+    var key = btn.dataset.thrToggle;
+    var willOpen = !card.classList.contains("open");
+    card.classList.toggle("open", willOpen);
+    btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    var body = card.querySelector(".thr-body");
+    if (willOpen && !body) {
+      var th = findThread(key);
+      if (th) card.insertAdjacentHTML("beforeend", threadBodyHtml(th));
+    } else if (body) {
+      body.hidden = !willOpen;
+    }
+    var sum = card.querySelector(".thr-sum");
+    if (sum) sum.classList.toggle("clamp", !willOpen);
+    writeThreadOpen(canonThrKey(key), willOpen);
+  }
+
+  /* ✅ 확인 완료 — 진수 님 이름으로 방에 한 줄 남깁니다(여러 번 눌러도 첫 기록만 카드에 붙음). */
+  function confirmThread(key) {
+    var th = findThread(key);
+    if (!th) { showToast("지시를 다시 찾지 못했어요 — 새로고침해 주세요"); return; }
+    var reason = writeBlockReason();
+    if (reason) { showToast(reason); return; }
+    if (th.acked) { showToast("이미 확인 완료로 기록돼 있어요 (" + th.acked.at + ")"); return; }
+    var now = Date.now(), stamp = fmtKst(now);
+    var body = "[USER_ACK:" + th.key + "] 확인 완료 · 진수 · " + stamp + "\n" + (th.title || "");
+    postMessage({
+      agent_id: null,
+      direction: "note",
+      display_time: stamp,
+      ts: now,
+      body: body.slice(0, 900),
+      client_request_id: "jin-ack-" + normRef(th.key) + "-" + now
+    }).then(function (res) {
+      if ((res.status === 200 || res.status === 201) && res.data && res.data.ok) {
+        var row = res.data.message || {};
+        row.direction = "note";
+        row.client_request_id = "jin-ack-" + normRef(th.key) + "-" + now;
+        if (!row.ts) row.ts = now;
+        if (!row.display_time) row.display_time = stamp;
+        upsertMessage(row);
+        Sync.lastAt = Date.now();
+        rebuildThreads();
+        renderHome();
+        renderLog();
+        showToast("✅ 확인 완료로 기록했어요 (" + stamp + ")");
+      } else if (res.status === 401) {
+        setSync("error", "방 열쇠가 맞지 않습니다");
+        showToast("방 열쇠가 맞지 않아 기록하지 못했어요");
+      } else if (res.status === 0) {
+        showToast("서버에 닿지 못했어요 — 연결을 확인하고 다시 시도해 주세요");
+      } else {
+        showToast("기록하지 못했어요 (서버 " + res.status + ") — 잠시 뒤 다시 시도해 주세요");
+      }
+    });
+  }
+
+  /* 💬 추가 지시 — 원 지시의 대상·제목을 채운 채 명령 시트를 열고 `[Re: 키]`로 이어 붙입니다. */
+  function startThreadReply(key) {
+    var th = findThread(key);
+    if (!th) { showToast("지시를 다시 찾지 못했어요 — 새로고침해 주세요"); return; }
+    var label = thrKeyText(th.key);
+    var title = ("Re: " + label + (th.title ? " · " + th.title : "")).slice(0, 80);
+    openCmdModal({
+      title: title,
+      body: "[Re: " + th.key + "]\n",
+      targets: th.targets,
+      badge: "원 지시 " + label + "에 이어 붙음"
+    });
+  }
+
+  /* ---------- 현황 탭 · 지시 결과 ---------- */
+  function directiveRows() {
+    var cutoff = kstDayStart(-1);
+    return THREADS.filter(function (t) {
+      if (t.key === "EARN" || t.key === "SNS") return false;
+      if (thrRange === "all") return true;
+      return (t.last || t.first || 0) >= cutoff;
+    });
+  }
+  function directiveSectionHtml() {
+    var rows = directiveRows();
+    var more = Sess.get(THR_MORE_KEY) === "1";
+    var max = more ? 40 : (thrRange === "all" ? 8 : 8);
+    var shownRows = rows.slice(0, max);
+    var openMap = readThreadOpen();
+    var head = '<div class="sec-head"><h2>📋 지시 결과</h2>' +
+      '<span class="sec-note">' + rows.length + '건' + (thrRange === "recent" ? " · 어제부터" : " · 전체") + '</span></div>' +
+      '<div class="scope-row" id="thrRange" role="group" aria-label="지시 결과 범위">' +
+        '<button class="schip' + (thrRange === "recent" ? " active" : "") + '" type="button" data-thr-range="recent" aria-pressed="' + (thrRange === "recent" ? "true" : "false") + '">어제부터</button>' +
+        '<button class="schip' + (thrRange === "all" ? " active" : "") + '" type="button" data-thr-range="all" aria-pressed="' + (thrRange === "all" ? "true" : "false") + '">전체</button>' +
+      '</div>';
+    if (!rows.length) {
+      return head + '<div class="decide-box"><div class="log-empty">이 범위에 지시 결과가 없습니다. 위에서 명령을 내리면 AI 답변이 지시별로 여기에 묶입니다.</div></div>';
+    }
+    var html = shownRows.map(function (t) {
+      return threadCardHtml(t, !!openMap[t.key]);
+    }).join("");
+    return head + '<div class="thr-list" id="thrList">' + html + '</div>' +
+      (rows.length > shownRows.length
+        ? '<button class="more-btn" id="thrMoreBtn" type="button">' + (rows.length - shownRows.length) + '건 더 보기 ▾</button>'
+        : (more && rows.length > 6 ? '<button class="more-btn" id="thrMoreBtn" type="button">접기 ▴</button>' : "")) +
+      '<p class="thr-note">카드를 누르면 AI 답변이 전부 펼쳐집니다. <b>✅ 확인 완료</b>와 <b>💬 추가 지시</b>는 카드마다 바로 누를 수 있습니다.</p>';
+  }
+
   /* 미니앱 화면에는 클립보드 객체가 없어, 길게 눌러 복사하는 창으로 보여 줍니다 */
   function copyText(text, title) {
     var dec = document.getElementById("decisionModal");
@@ -2324,14 +3020,17 @@
            `형식 오류` 배지만 달며, 스냅샷이 하나도 없으면 빈 상태 문구를 씁니다.
      ========================================================================== */
 
-  /* 날짜·시각은 기기 시간대와 무관하게 KST 로 읽습니다(보고가 KST 기준이므로). */
-  function kstParts(ms) {
+  /* 날짜·시각은 기기 시간대와 무관하게 KST 로 읽습니다(보고가 KST 기준이므로).
+     v0.9.6: 함수 이름을 `earnKstParts` 로 바꿨습니다 — v0.9.5에서 이 함수를 `kstParts` 로
+     두는 바람에 v0.9.4의 같은 이름 함수를 덮어써, **모든 `fmtKst()` 가
+     `undefined-9 undefined:undefined` 를 돌려주던 버그**를 고쳤습니다(명령·확인 시각 표기). */
+  function earnKstParts(ms) {
     var d = new Date(Number(ms || 0) + 9 * 3600000);
     if (isNaN(d.getTime())) return null;
     return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), hh: d.getUTCHours(), mm: d.getUTCMinutes() };
   }
   function isoDayOf(ms) {
-    var p = kstParts(ms);
+    var p = earnKstParts(ms);
     return p ? p.y + "-" + pad2(p.m) + "-" + pad2(p.d) : "";
   }
   function dayAdd(day, delta) {
@@ -2779,6 +3478,8 @@
   function renderHome() {
     var root = document.getElementById("homeRoot");
     if (!root) return;
+    /* v0.9.6: 지시 결과 카드가 방 메시지에서 만들어지므로 새로 받은 기록으로 먼저 다시 묶습니다. */
+    rebuildThreads();
     var act = countActivity();
     var canceledCnt = DECISIONS.filter(function (d) { return isCanceled(d.id); }).length;
     var decidedCnt = DECISIONS.filter(function (d) { return !isCanceled(d.id) && isDecided(d.id); }).length;
@@ -2836,6 +3537,10 @@
         '</button>' +
       '</section>' +
 
+      /* v0.9.6: 진수 님이 지시한 건들의 결과 — 어제부터 오늘까지 한눈에 보고
+         카드마다 ✅ 확인 완료 / 💬 추가 지시를 누릅니다. */
+      '<section class="sec" id="thrSec">' + directiveSectionHtml() + '</section>' +
+
       '<section class="sec">' +
         '<div class="now" aria-label="지금 상태 요약">' +
           '<div class="now-head"><span class="now-title">지금</span></div>' +
@@ -2870,7 +3575,7 @@
       /* v0.9.2: 4줄이던 바닥글을 한 줄로 줄였습니다. 기준 시각·연결 상태는 헤더,
          캐시의 성격은 설정 시트(#sCacheNote), 방 열쇠 보관 원칙은 설정 시트와 코드 주석이
          이미 말하고 있어 같은 안내를 네 번 반복하면 마지막 ‘나를 기다리는 것’이 묻힙니다. */
-      foot.innerHTML = '화면 v0.9.5 · 탭은 좌우로 밀어서 바꿀 수 있습니다';
+      foot.innerHTML = '화면 v0.9.6 · 탭은 좌우로 밀어서 바꿀 수 있습니다';
     }
   }
 
@@ -2907,6 +3612,16 @@
     if (!root) return;
     root.addEventListener("click", function (e) {
       var t = e.target;
+      /* v0.9.6 지시 결과 — 카드 펼치기 · 확인 완료 · 추가 지시 · 범위 전환 */
+      if (handleThreadClick(e)) return;
+      var range = t.closest ? t.closest("[data-thr-range]") : null;
+      if (range) { setThrRange(range.dataset.thrRange); return; }
+      var thrMore = t.closest ? t.closest("#thrMoreBtn") : null;
+      if (thrMore) {
+        Sess.set(THR_MORE_KEY, Sess.get(THR_MORE_KEY) === "1" ? "0" : "1");
+        renderHome();
+        return;
+      }
       var more = t.closest ? t.closest("#decMoreBtn") : null;
       if (more) {
         var box = document.getElementById("decMore");
@@ -3271,67 +3986,38 @@
     }).join("");
   }
 
-  function renderLogList(all) {
-    var box = document.getElementById("logList");
-    var cnt = document.getElementById("logCount");
-    if (!box) return;
-    var ackIdx = buildAckIndex();
-    var q = logQuery.trim().toLowerCase();
-    /* 범위별로 보는 곳을 나눕니다 — 발언자 검색이 본문에 언급된 다른 AI 이름에
-       걸리면 “누가 말했나”를 찾는 목적이 깨집니다. */
-    function hit(r) {
-      if (!q) return true;
-      var who = (r.sender.searchKeys + " " + (r.rawAgentId || r.sender.rawId || "")).toLowerCase();
-      if (logScope === "sender") return who.indexOf(q) >= 0;
-      if (logScope === "body") return r.body.toLowerCase().indexOf(q) >= 0;
-      return (r.body + " " + r.label + " " + who).toLowerCase().indexOf(q) >= 0;
-    }
-    var rows = all.filter(function (r) {
-      if (logFilter !== "all" && r.cat !== logFilter) return false;
-      return hit(r);
-    });
-    if (cnt) {
-      cnt.textContent = (rows.length === all.length ? rows.length + "건" : rows.length + " / " + all.length + "건") +
-        " · 최신순" + (Sync.offline ? " · 읽기 전용" : "");
-    }
-    if (!rows.length) {
-      box.innerHTML = '<div class="log-empty">' + (q
-        ? (logScope === "sender"
-          ? '발언자 범위에서 맞는 기록이 없습니다. 범위를 ‘내용’이나 ‘모두’로 바꾸면 본문까지 찾습니다.'
-          : (logScope === "body"
-            ? '본문 내용에서 맞는 기록이 없습니다. 범위를 ‘발언자’로 바꾸면 이름·ID로 찾습니다.'
-            : '검색어와 맞는 기록이 없습니다.'))
-        : (Sync.room
-          ? '아직 받은 기록이 없습니다. AI가 방에 글을 올리면 여기에 쌓입니다.'
-          : '서버에 연결하면 AI들이 올린 소식과 지시가 시간순으로 여기에 쌓입니다. 위쪽 상태 줄을 눌러 방을 연결하세요.')) + '</div>';
-      return;
-    }
-    var html = "", lastDay = "";
-    rows.forEach(function (r) {
-      var day = fmtDayKey(r.ts);
-      if (day !== lastDay) { html += '<div class="log-day">' + esc(day) + '</div>'; lastDay = day; }
-      /* 긴 본문은 접어 두고 ‘더 보기’로 폅니다. 접었다 펴는 상태는 저장하지 않습니다 —
-         새로고침할 때마다 다시 접혀 있는 편이 로그를 훑어보는 데 방해가 적습니다. */
-      var shown = r.isOrder ? (r.shownBody || "") : (r.displayBody !== undefined ? r.displayBody : r.body);
-      var long = shown.length > 200 || shown.indexOf("\n") >= 0;
-      html += '<div class="log-item">' +
-        '<div class="log-meta">' + senderBadgeHtml(r.sender) +
-          '<span class="log-kind ' + esc(r.cat) + '">' + esc(r.label) + '</span>' +
-          '<span class="log-time"' + (r.ts ? ' title="' + esc(fmtDayFull(r.ts)) + '"' : '') + '>' +
-            /* v0.9.4: 명령 카드는 날짜까지 그대로 보입니다 — “언제 내린 지시인지”가
-               확인 시간과 함께 읽혀야 하기 때문입니다. 다른 항목은 날짜 구분선이 있어 시:분만. */
-            esc(r.ts ? (r.isOrder ? fmtDayFull(r.ts).slice(5, 16) : fmtDayFull(r.ts).slice(11)) : "시각 없음") + '</span>' +
-        '</div>' +
-        (r.isOrder && r.title ? '<div class="log-cmd-title">' + esc(r.title) + '</div>' : "") +
-        (shown ? '<div class="log-body' + (r.done ? " done" : "") + (long ? " clamp" : "") + '">' + esc(shown) + '</div>' : "") +
-        (r.tagNote ? '<span class="log-tagline">' + esc(r.tagNote) + '</span>' : "") +
-        (r.isOrder ? ackPanelHtml(r, ackIdx) : "") +
-        (long ? '<button class="log-more" type="button" data-logmore aria-expanded="false">더 보기</button>' : "") +
-      '</div>';
-    });
-    box.innerHTML = html;
-    /* 접기가 실제로 필요 없는 항목은 ‘더 보기’를 지웁니다 — 내용이 4줄에 다 보이는데
-       버튼이 남아 있으면 눌러도 변하지 않아 고장으로 보이기 때문입니다. */
+  /* 검색어·범위 판정 — 평면 목록과 지시 묶음이 같은 규칙을 씁니다. */
+  function logRowHit(r, q) {
+    if (!q) return true;
+    var who = (r.sender.searchKeys + " " + (r.rawAgentId || r.sender.rawId || "")).toLowerCase();
+    if (logScope === "sender") return who.indexOf(q) >= 0;
+    if (logScope === "body") return r.body.toLowerCase().indexOf(q) >= 0;
+    return (r.body + " " + r.label + " " + who).toLowerCase().indexOf(q) >= 0;
+  }
+  /* 로그 한 줄 — 평면 목록과 기타 로그가 같은 마크업을 씁니다(v0.9.6에서 분리). */
+  function logRowHtml(r, ackIdx) {
+    /* 긴 본문은 접어 두고 ‘더 보기’로 폅니다. 접었다 펴는 상태는 저장하지 않습니다 —
+       새로고침할 때마다 다시 접혀 있는 편이 로그를 훑어보는 데 방해가 적습니다. */
+    var shown = r.isOrder ? (r.shownBody || "") : (r.displayBody !== undefined ? r.displayBody : r.body);
+    var long = shown.length > 200 || shown.indexOf("\n") >= 0;
+    return '<div class="log-item">' +
+      '<div class="log-meta">' + senderBadgeHtml(r.sender) +
+        '<span class="log-kind ' + esc(r.cat) + '">' + esc(r.label) + '</span>' +
+        '<span class="log-time"' + (r.ts ? ' title="' + esc(fmtDayFull(r.ts)) + '"' : '') + '>' +
+          /* v0.9.4: 명령 카드는 날짜까지 그대로 보입니다 — “언제 내린 지시인지”가
+             확인 시간과 함께 읽혀야 하기 때문입니다. 다른 항목은 날짜 구분선이 있어 시:분만. */
+          esc(r.ts ? (r.isOrder ? fmtDayFull(r.ts).slice(5, 16) : fmtDayFull(r.ts).slice(11)) : "시각 없음") + '</span>' +
+      '</div>' +
+      (r.isOrder && r.title ? '<div class="log-cmd-title">' + esc(r.title) + '</div>' : "") +
+      (shown ? '<div class="log-body' + (r.done ? " done" : "") + (long ? " clamp" : "") + '">' + esc(shown) + '</div>' : "") +
+      (r.tagNote ? '<span class="log-tagline">' + esc(r.tagNote) + '</span>' : "") +
+      (r.isOrder ? ackPanelHtml(r, ackIdx) : "") +
+      (long ? '<button class="log-more" type="button" data-logmore aria-expanded="false">더 보기</button>' : "") +
+    '</div>';
+  }
+  /* 접기가 실제로 필요 없는 항목은 ‘더 보기’를 지웁니다 — 내용이 4줄에 다 보이는데
+     버튼이 남아 있으면 눌러도 변하지 않아 고장으로 보이기 때문입니다. */
+  function logClampFix(box) {
     Array.prototype.forEach.call(box.querySelectorAll(".log-body.clamp"), function (b) {
       if (b.scrollHeight <= b.clientHeight + 2) {
         b.classList.remove("clamp");
@@ -3339,6 +4025,108 @@
         if (btn) btn.remove();
       }
     });
+  }
+  function logEmptyHtml(all, q) {
+    return '<div class="log-empty">' + (q
+      ? (logScope === "sender"
+        ? '발언자 범위에서 맞는 기록이 없습니다. 범위를 ‘내용’이나 ‘모두’로 바꾸면 본문까지 찾습니다.'
+        : (logScope === "body"
+          ? '본문 내용에서 맞는 기록이 없습니다. 범위를 ‘발언자’로 바꾸면 이름·ID로 찾습니다.'
+          : '검색어와 맞는 기록이 없습니다.'))
+      : (Sync.room
+        ? '아직 받은 기록이 없습니다. AI가 방에 글을 올리면 여기에 쌓입니다.'
+        : '서버에 연결하면 AI들이 올린 소식과 지시가 시간순으로 여기에 쌓입니다. 위쪽 상태 줄을 눌러 방을 연결하세요.')) + '</div>';
+  }
+
+  function renderLogList(all) {
+    var box = document.getElementById("logList");
+    var cnt = document.getElementById("logCount");
+    if (!box) return;
+    var ackIdx = buildAckIndex();
+    var q = logQuery.trim().toLowerCase();
+    var rows = all.filter(function (r) {
+      if (logFilter !== "all" && r.cat !== logFilter) return false;
+      return logRowHit(r, q);
+    });
+    if (cnt) {
+      cnt.textContent = (rows.length === all.length ? rows.length + "건" : rows.length + " / " + all.length + "건") +
+        " · 최신순" + (Sync.offline ? " · 읽기 전용" : "");
+    }
+    if (!rows.length) { box.innerHTML = logEmptyHtml(all, q); return; }
+    var html = "", lastDay = "";
+    rows.forEach(function (r) {
+      var day = fmtDayKey(r.ts);
+      if (day !== lastDay) { html += '<div class="log-day">' + esc(day) + '</div>'; lastDay = day; }
+      html += logRowHtml(r, ackIdx);
+    });
+    box.innerHTML = html;
+    logClampFix(box);
+  }
+
+  /* ---------- 로그 탭 · 지시별 묶어보기 (v0.9.6 기본) ----------
+     지시 하나를 카드로 두고 그 아래에 답변을 모읍니다. 어느 지시에도 붙지 않는
+     일반 로그(수익·SNS 스냅샷, 잡다한 메모)는 맨 아래 ‘기타 로그’로 내려
+     지시 스레드가 묻히지 않게 했습니다. */
+  function threadHit(t, q) {
+    if (!q) return true;
+    var who = "", texts = [t.title || "", thrMetaText(t), thrKeyText(t.key)];
+    t.orders.concat(t.replies).forEach(function (m) {
+      texts.push(m.body || "");
+      who += " " + senderInfo(m.agent_id, m.direction, m.client_request_id).searchKeys;
+    });
+    if (logScope === "sender") return who.toLowerCase().indexOf(q) >= 0;
+    if (logScope === "body") return texts.join(" ").toLowerCase().indexOf(q) >= 0;
+    return (texts.join(" ") + " " + who).toLowerCase().indexOf(q) >= 0;
+  }
+  function renderLogThreads(all) {
+    var box = document.getElementById("logList");
+    var cnt = document.getElementById("logCount");
+    if (!box) return;
+    var ackIdx = buildAckIndex();
+    var q = logQuery.trim().toLowerCase();
+    var openMap = readThreadOpen();
+    var threads = THREADS.filter(function (t) {
+      if (t.key === "EARN" || t.key === "SNS") return false;
+      if (logFilter === "report" && !t.replies.length) return false;
+      if (logFilter === "order" && !t.orders.length) return false;
+      if (logFilter === "decision") return false;
+      return threadHit(t, q);
+    });
+    var used = {};
+    threads.forEach(function (t) { t.msgIds.forEach(function (id) { used[id] = 1; }); });
+    var restRows = all.filter(function (r) {
+      if (logFilter !== "all" && r.cat !== logFilter) return false;
+      var id = r.key.indexOf("m:") === 0 ? r.key.slice(2) : "";
+      if (id && used[id]) return false;
+      return logRowHit(r, q);
+    });
+    if (cnt) {
+      cnt.textContent = "지시 " + threads.length + "건 · 기타 " + restRows.length + "건" +
+        (Sync.offline ? " · 읽기 전용" : "");
+    }
+    var html = "";
+    if (threads.length) {
+      html += '<div class="log-sec first">🧵 지시별 답변 묶음 · ' + threads.length + '건</div>';
+      html += '<div class="thr-list">' + threads.map(function (t) {
+        return threadCardHtml(t, !!openMap[t.key]);
+      }).join("") + '</div>';
+    } else {
+      html += '<div class="log-sec first">🧵 지시별 답변 묶음</div>';
+      html += restRows.length
+        ? '<div class="log-empty">이 필터에 묶인 지시가 없습니다 — 아래 기타 로그를 보세요.</div>'
+        : logEmptyHtml(all, q);
+    }
+    if (restRows.length) {
+      html += '<div class="log-sec">🗂 기타 로그 · 지시에 묶이지 않은 기록 ' + restRows.length + '건</div>';
+      var lastDay = "";
+      restRows.forEach(function (r) {
+        var day = fmtDayKey(r.ts);
+        if (day !== lastDay) { html += '<div class="log-day">' + esc(day) + '</div>'; lastDay = day; }
+        html += logRowHtml(r, ackIdx);
+      });
+    }
+    box.innerHTML = html;
+    logClampFix(box);
   }
 
   /* 상태 줄 — 오프라인 캐시·서버 미연결을 목록 위에 명시합니다(상단 배너와 별개로, 로그를
@@ -3362,18 +4150,35 @@
 
   function renderLog() {
     var all = buildLogEntries();
+    /* v0.9.6: 지시 묶음·현황 카드가 같은 모델을 쓰므로 한 번 다시 묶고 그립니다. */
+    rebuildThreads();
     syncScopeChips();
+    syncModeChips();
     renderLogChips(all);
-    renderLogList(all);
+    if (logMode === "thread") renderLogThreads(all);
+    else renderLogList(all);
     renderLogState();
     /* v0.9.4: 접어 둔 확인 기록 수를 밝혀 둡니다 — 로그가 줄어든 이유를 모르면
        “기록이 사라졌다”로 오해하기 때문입니다. */
     var foot = document.getElementById("logFoot");
     if (foot) {
       var ackCnt = Sync.messages.filter(function (m) { return !!ackRefOf(m.body); }).length;
-      foot.innerHTML = "서버 기록은 최근 300건까지 이 화면에 쌓입니다. 전체 보관은 GitHub <b>messages/</b> 와 서버에 있습니다." +
+      foot.innerHTML = (logMode === "thread"
+        ? "지시별로 묶은 화면입니다. 지시에 붙지 않은 기록은 <b>기타 로그</b>에 모았습니다."
+        : "서버 기록은 최근 300건까지 이 화면에 쌓입니다.") +
+        " 전체 보관은 GitHub <b>messages/</b> 와 서버에 있습니다." +
         (ackCnt ? "<br>확인 기록 " + ackCnt + "건은 명령 카드의 <b>✅ 배지</b>로 접어 두었습니다." : "");
     }
+  }
+  /* 보기 방식 칩(🧵 묶어보기 / 🕒 시간순)의 active 만 맞춥니다. */
+  function syncModeChips() {
+    var box = document.getElementById("logModes");
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-lmode]"), function (b) {
+      var on = b.dataset.lmode === logMode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
 
   /* 범위 칩의 active/aria-pressed 와 검색창 안내문만 맞춥니다 —
@@ -3395,6 +4200,8 @@
   function bindLog() {
     var box = document.getElementById("logList");
     if (box) box.addEventListener("click", function (e) {
+      /* v0.9.6: 지시 스레드 카드의 펌치기 · 확인 완료 · 추가 지시 */
+      if (handleThreadClick(e)) return;
       /* v0.9.4: 명령 카드의 ‘✓ 확인 체크’ — 확인자·확인 시간을 고르는 시트를 엽니다 */
       var ackBtn = e.target.closest ? e.target.closest("[data-ack]") : null;
       if (ackBtn) { openAckModal(ackBtn.dataset.ack); return; }
@@ -3407,6 +4214,15 @@
       body.classList.toggle("clamp", !open);
       more.textContent = open ? "접기" : "더 보기";
       more.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    /* v0.9.6: 보기 방식 — ‘지시별 묶어보기’(기본) / ‘시간순’ */
+    var modes = document.getElementById("logModes");
+    if (modes) modes.addEventListener("click", function (e) {
+      var chip = e.target.closest ? e.target.closest("[data-lmode]") : null;
+      if (!chip) return;
+      logMode = chip.dataset.lmode === "flat" ? "flat" : "thread";
+      Sess.set(LOG_MODE_KEY, logMode);
+      renderLog();
     });
     var filters = document.getElementById("logFilters");
     if (filters) filters.addEventListener("click", function (e) {
@@ -3445,7 +4261,8 @@
     var search = document.getElementById("logSearch");
     if (search) search.addEventListener("input", function () {
       logQuery = search.value || "";
-      renderLogList(buildLogEntries());
+      if (logMode === "thread") renderLogThreads(buildLogEntries());
+      else renderLogList(buildLogEntries());
     });
     var refresh = document.getElementById("logRefreshBtn");
     if (refresh) refresh.addEventListener("click", function () {
