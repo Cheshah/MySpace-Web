@@ -2728,7 +2728,7 @@
     return null;
   }
   function thrStatus(th) {
-    if (th.acked) return { cls: "done", label: "확인 완료 " + String(th.acked.at || "").slice(6) };
+    if (th.acked) return { cls: "done", label: "👤 확인 완료 " + String(th.acked.at || "").slice(6) };
     if (th.replies.length) return { cls: "ok", label: "결과 도착" };
     if (th.orders.length) return { cls: "wait", label: "답변 대기" };
     return { cls: "", label: "기록" };
