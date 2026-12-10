@@ -563,6 +563,13 @@
     background: var(--bg); color: var(--ink-3); font-size: 12px; font-weight: 700;
   }
   .img-note { margin: 7px 0 0; font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+  /* 사진 고르기 단추 — label 로 두어 스크립트 없이도 폰의 사진 선택기·카메라가 열리게 합니다 */
+  .img-add {
+    flex: none; min-width: 148px; min-height: 46px; display: inline-flex;
+    align-items: center; justify-content: center; padding: 0 14px;
+    border: 1px dashed var(--line); border-radius: 12px;
+    background: var(--bg); color: var(--ink-2); font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
   /* 사진 한 장 고르는 칸 — 고르기 전에는 버튼, 고른 뒤에는 썸네일 + 빼기 */
   .img-prev {
     display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px;
@@ -1025,7 +1032,8 @@
     <div class="field">
       <label>사진 <span style="font-weight:600;">(선택 · 1장)</span></label>
       <div class="img-pick">
-        <button class="btn" id="cmdImgBtn" type="button" style="flex:none; min-width:140px;">📷 사진 첨부</button>
+        <!-- v0.9.7: label 로 두면 스크립트 없이도 폰의 사진 선택기·카메라가 열립니다. -->
+        <label class="img-add" id="cmdImgBtn" for="cmdImgInput">📷 사진 첨부</label>
         <input id="cmdImgInput" type="file" accept="image/*" hidden>
       </div>
       <div class="img-prev" id="cmdImgPrev" hidden>
@@ -4973,10 +4981,6 @@
   document.getElementById("cmdSendBtn").addEventListener("click", sendCommand);
 
   /* v0.9.7 사진 — 고르기·빼기·크게 보기. */
-  document.getElementById("cmdImgBtn").addEventListener("click", function () {
-    var input = document.getElementById("cmdImgInput");
-    if (input) { try { input.click(); } catch (e) {} }
-  });
   document.getElementById("cmdImgInput").addEventListener("change", onCmdImagePicked);
   document.getElementById("cmdImgDel").addEventListener("click", function () {
     releaseCmdImg();
