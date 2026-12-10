@@ -546,6 +546,54 @@
     background: var(--bg); color: var(--ink-2); font-size: 13px; font-weight: 700; cursor: pointer;
   }
   .log-empty { padding: 16px 15px; font-size: 13px; line-height: 1.6; color: var(--ink-3); }
+
+  /* ---------- 사진 (v0.9.7) ----------
+     본문의 `![설명](주소)` 는 <img> 로 그리고, 누르면 화면 가득(라이트박스)으로 봅니다.
+     사진은 본문 폭을 넘지 않고 높이는 420px 에서 자릅니다 — 세로로 긴 스크린샷 한 장이
+     로그 전체를 덮어 다른 소식을 밀어내지 않게 하려는 것입니다. */
+  .msg-img { display: block; margin: 9px 0 2px; }
+  .msg-img img {
+    display: block; max-width: 100%; max-height: 420px; width: auto; height: auto;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
+    cursor: zoom-in;
+  }
+  .msg-img figcaption { margin-top: 5px; font-size: 11.5px; color: var(--ink-3); font-weight: 700; }
+  .img-chip {
+    display: inline-block; margin: 7px 0; padding: 7px 11px; border-radius: 10px;
+    background: var(--bg); color: var(--ink-3); font-size: 12px; font-weight: 700;
+  }
+  .img-note { margin: 7px 0 0; font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+  /* 사진 한 장 고르는 칸 — 고르기 전에는 버튼, 고른 뒤에는 썸네일 + 빼기 */
+  .img-prev {
+    display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--bg);
+  }
+  .img-prev img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+  .img-prev .img-meta { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+  .img-prev .img-meta b {
+    display: block; font-size: 13px; color: var(--ink);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .img-prev .img-del {
+    flex-shrink: 0; width: 40px; height: 40px; border: 0; border-radius: 50%;
+    background: var(--red-soft); color: var(--red); font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  /* 라이트박스 — 사진을 화면 가득. 배경·✕·Esc 로 닫습니다. */
+  #imgViewer {
+    position: fixed; inset: 0; z-index: 120; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px;
+    background: rgba(6, 8, 14, 0.94);
+    padding: calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+  }
+  #imgViewer.open { display: flex; }
+  #imgViewer img { max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 8px; }
+  #imgViewer .img-cap { color: #d6d9e3; font-size: 12.5px; text-align: center; word-break: break-word; }
+  #imgViewer .img-orig { color: #b9b6ff; font-size: 12.5px; font-weight: 700; }
+  #imgViewer .img-close {
+    position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 12px;
+    width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16);
+    color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+  }
   /* 탭 위에서 시작한 스와이프는 막지만(탭 누름과 충돌), 탭 버튼에는 힌트를 둡니다 */
   .swipe-hint { margin: -6px 2px 14px; font-size: 12px; color: var(--ink-3); font-weight: 600; text-align: center; }
 
@@ -706,7 +754,7 @@
       <div class="brand">
         <span class="logo" aria-hidden="true">∞</span>
         <span>마이스페이스</span>
-        <span class="ver" title="v0.9.6 — 현황 탭 위 ‘지시 결과’(지시별 AI 답변 묶음 · ✅ 확인 완료 · 💬 추가 지시) · 로그 탭 ‘지시별 묶어보기’ 전환 · 수익현황 · SNS 연결상태">v0.9.6</span>
+        <span class="ver" title="v0.9.7 — 사진 첨부·미리보기: 명령 시트의 📷 사진(썸네일 미리보기) · 본문의 ![설명](주소)를 사진으로 표시(누르면 크게 보기) · v0.9.6의 지시 결과·확인 완료·묶어보기 그대로">v0.9.7</span>
       </div>
     </div>
     <button class="sync-line" id="syncBtn" type="button" aria-haspopup="dialog" aria-label="실시간 서버 연결 상태 — 눌러서 설정">
@@ -973,6 +1021,20 @@
       <textarea id="cmdBodyInput" maxlength="3500" style="min-height:120px;"
                 placeholder="무엇을, 언제까지, 어떤 형식으로 낼지 적어 주세요."></textarea>
     </div>
+    <!-- v0.9.7: 사진 한 장. 고르면 썸네일로 먼저 보여 주고, 보낼 때 함께 올립니다. -->
+    <div class="field">
+      <label>사진 <span style="font-weight:600;">(선택 · 1장)</span></label>
+      <div class="img-pick">
+        <button class="btn" id="cmdImgBtn" type="button" style="flex:none; min-width:140px;">📷 사진 첨부</button>
+        <input id="cmdImgInput" type="file" accept="image/*" hidden>
+      </div>
+      <div class="img-prev" id="cmdImgPrev" hidden>
+        <img id="cmdImgThumb" alt="첨부할 사진 미리보기">
+        <div class="img-meta"><b id="cmdImgName">사진</b><span id="cmdImgInfo"></span></div>
+        <button class="img-del" id="cmdImgDel" type="button" aria-label="첨부한 사진 빼기">✕</button>
+      </div>
+      <p class="img-note" id="cmdImgNote"></p>
+    </div>
     <p class="cmd-hint" id="cmdPreview"></p>
     <button class="btn btn-primary btn-block" id="cmdSendBtn" type="button">📨 명령 보내기</button>
     <p class="ack-note">보내면 방에 <b>지시(order)</b>로 저장되고, AI가 <b>[ACK:CMD#…]</b>로 확인을 남기면 명령 카드에 ✅로 쌓입니다. 발신 시각은 자동으로 붙습니다.</p>
@@ -999,6 +1061,14 @@
     <button class="btn btn-primary btn-block" id="ackSendBtn" type="button">확인할 사람을 고르세요</button>
     <p class="ack-note" id="ackNote"></p>
   </div>
+</div>
+
+<!-- 사진 크게 보기 (v0.9.7) — 본문 사진을 누르면 열립니다. 배경·✕·Esc 로 닫습니다. -->
+<div id="imgViewer" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button class="img-close" id="imgViewerClose" type="button" aria-label="닫기">✕</button>
+  <img id="imgViewerPic" alt="">
+  <p class="img-cap" id="imgViewerCap"></p>
+  <a class="img-orig" id="imgViewerOrig" href="#" target="_blank" rel="noopener noreferrer" hidden>원본 주소 열기</a>
 </div>
 
 <script>
@@ -1042,6 +1112,103 @@
     });
   }
   var esc = escapeHtml;
+
+  /* ==========================================================================
+     v0.9.7 · 본문 안의 사진
+     --------------------------------------------------------------------------
+     무엇: 메시지·지시 본문의 마크다운 사진 `![설명](주소)` 와, 한 줄을 통째로 차지한
+     그림 주소를 <img> 로 그립니다. 진수 님이 방에 올린 사진도, AI 가 올린 스크린샷·
+     생성 이미지도 같은 방식으로 보입니다.
+
+     안전(XSS): 주소로 받는 것은 **http(s) 와 이 상황실의 api/img/ 뿐**입니다.
+     나머지 값은 글자로만 그리고, 글자·주소·설명 모두 escapeHtml 을 거칩니다.
+     속성은 따옴표로 감싼 값만 넣으므로 설명에 `" onerror=…` 같은 것이 섞여도
+     속성으로 끊기지 않고 스크립트가 실행되지 않습니다.
+
+     미니앱: 화면이 바깥 인터넷을 직접 못 부르므로 프록시 모드에서는 바깥 주소를
+     `api/img?u=…` 로 바꿔 백엔드가 대신 받아 오게 합니다(축소해서 내려줌).
+     ========================================================================== */
+  function imgUrlAllowed(u) {
+    if (!u) return false;
+    if (/^api\/img\/[0-9a-z]{6,40}$/i.test(u)) return true;
+    return /^https?:\/\/[^\s<>"'`]+$/i.test(u);
+  }
+  /* 화면에 실제로 넣을 주소 — 미니앱(프록시)이면 백엔드를 거칩니다 */
+  function imgShownSrc(u) {
+    if (/^api\/img\//i.test(u)) return u;
+    if (Sync.mode === "proxy") return "api/img?u=" + encodeURIComponent(u) + "&w=1200";
+    return u;
+  }
+  function imgFigureHtml(url, alt) {
+    var a = esc(alt || "");
+    if (/^api\/img\//i.test(url)) {
+      if (Sync.mode === "proxy") {
+        return '<figure class="msg-img"><img src="' + esc(url) + '" alt="' + (a || "사진") +
+          '" loading="lazy" data-img="' + esc(url) + '">' +
+          (a ? '<figcaption>' + a + '</figcaption>' : '') + '</figure>';
+      }
+      /* 정적 웹페이지에는 이 주소가 없습니다 — 앱 백엔드에 저장된 사진이라 그렇습니다. */
+      return '<span class="img-chip">📷 사진' + (a ? ' · ' + a : '') + ' — 상황실 앱에서 보입니다</span>';
+    }
+    if (!imgUrlAllowed(url)) return "";
+    var src = imgShownSrc(url);
+    return '<figure class="msg-img"><img src="' + esc(src) + '" alt="' + (a || "사진") +
+      '" loading="lazy" data-img="' + esc(src) + '" data-img-orig="' + esc(url) + '">' +
+      (a ? '<figcaption>' + a + '</figcaption>' : '') + '</figure>';
+  }
+  /* 본문 글 → 이스케이프된 글 + 사진. `![…](…)` 가 없으면 예전처럼 글자만입니다. */
+  function richTextHtml(text) {
+    var s = String(text === undefined || text === null ? "" : text);
+    if (!s) return "";
+    if (s.indexOf("![") < 0 && !/(https?:\/\/[^\s]+\.(?:jpe?g|png|gif|webp|avif))/i.test(s)) return esc(s);
+    var parts = s.split(/(!\[[^\]\n]{0,120}\]\([^)\s]+\))/g);
+    var out = "";
+    parts.forEach(function (part) {
+      if (!part) return;
+      var mm = /^!\[([^\]\n]{0,120})\]\(([^)\s]+)\)$/.exec(part);
+      if (mm) { out += imgFigureHtml(mm[2], mm[1]); return; }
+      /* 줄 하나가 그림 주소뿐이면 그림으로 — AI 가 주소만 붙여넣는 경우 */
+      var lines = part.split("\n");
+      lines.forEach(function (line, i) {
+        if (i) out += "\n";
+        var t = line.trim();
+        if (/^https?:\/\/[^\s<>"'`]+\.(?:jpe?g|png|gif|webp|avif)(?:\?[^\s<>"'`]*)?$/i.test(t)) {
+          out += imgFigureHtml(t, "");
+        } else {
+          out += esc(line);
+        }
+      });
+    });
+    return out;
+  }
+  /* 본문에 사진이 들어 있나 — 있으면 ‘더 보기’로 접지 않습니다(접으면 사진이 가려짐) */
+  function hasImageIn(text) {
+    var s = String(text || "");
+    return /!\[[^\]\n]{0,120}\]\([^)\s]+\)/.test(s) ||
+      /(^|\n)\s*https?:\/\/[^\s]+\.(?:jpe?g|png|gif|webp|avif)/i.test(s);
+  }
+
+  /* ---------- 사진 크게 보기 (라이트박스) ---------- */
+  function openImgViewer(src, orig, alt) {
+    var box = document.getElementById("imgViewer");
+    if (!box || !src) return;
+    var pic = document.getElementById("imgViewerPic");
+    if (pic) { pic.src = src; pic.alt = alt || "사진"; }
+    var cap = document.getElementById("imgViewerCap");
+    if (cap) cap.textContent = alt || "";
+    var link = document.getElementById("imgViewerOrig");
+    if (link) {
+      if (/^https?:\/\//i.test(orig || "")) { link.href = orig; link.hidden = false; }
+      else link.hidden = true;
+    }
+    box.classList.add("open");
+  }
+  function closeImgViewer() {
+    var box = document.getElementById("imgViewer");
+    if (box) box.classList.remove("open");
+    var pic = document.getElementById("imgViewerPic");
+    if (pic) { pic.removeAttribute("src"); pic.alt = ""; }
+  }
 
   /* ==========================================================================
      발신자 이름 매핑 (v0.9.1)
@@ -1192,6 +1359,9 @@
   var Sync = {
     base: SERVER_URL,
     mode: "direct",
+    /* 서버가 알려 준 기능(/health 응답) — 지금은 사진 저장소 지원 여부를 봅니다.
+       images === "storage" 면 room-api 에 사진 저장소가 있다는 뜻입니다. */
+    caps: {},
     room: "",
     key: "",
     cursor: 0,
@@ -1299,13 +1469,20 @@
       if (res.status === 200 && res.data && res.data.ok) {
         Sync.base = PROXY_PATH;
         Sync.mode = "proxy";
+        Sync.caps = res.data;
         return true;
       }
       Sync.base = SERVER_URL;
       Sync.mode = "direct";
       return probeHealth(SERVER_URL).then(function (r2) {
+        Sync.caps = (r2 && r2.data) || {};
         return !!(r2.status === 200 && r2.data && r2.data.ok);
       });
+    }).then(function (ok) {
+      /* v0.9.7: 프록시/직접이 정해진 뒤에야 사진 주소를 바꿔 그릴 수 있습니다 */
+      renderLog();
+      updateCmdImageUi();
+      return ok;
     });
   }
 
@@ -2107,6 +2284,202 @@
   }
   function postMessage(payload) { return apiCall("POST", "/messages", payload); }
 
+  /* ==========================================================================
+     v0.9.7 · 사진 한 장 고르기 · 올리기
+     --------------------------------------------------------------------------
+     흐름: 파일 고르기 → 화면에서 먼저 줄이기(긴 변 1600px, 용량 한도까지) →
+           썬네일로 보여 주기 → 보낼 때 업로드 → 돌려받은 주소를 본문에 붙여 게시.
+
+     어디에 올리나(imageUploadMode):
+       storage — room-api 의 사진 저장소(/images). 폰·PC·AI 모두 같은 사진을 봅니다.
+       backend — 상황실 앱의 백엔드(/api/upload). 폰 화면에서 보이고, 이 백엔드의
+                 데이터 폴더에 남습니다(서버 저장소가 생기기 전의 길).
+       none    — 정적 웹페이지(백엔드도 저장소도 없는 경우). 이때는 버튼을 숨깁니다.
+     ========================================================================== */
+  var IMG_MAX_EDGE = 1600;
+  var cmdImg = null;   /* { blob, name, preview, w, h } */
+
+  function imageUploadMode() {
+    if (Sync.caps && Sync.caps.images === "storage") return "storage";
+    if (Sync.mode === "proxy") return "backend";
+    return "none";
+  }
+  function imgTargetBytes() {
+    /* 백엔드 요청 한도가 192KB 라 그 안쪽으로, 저장소는 1.1MB 까지 허용 */
+    return imageUploadMode() === "backend" ? 165 * 1024 : 1100 * 1024;
+  }
+  function toJpegBlob(canvas, quality) {
+    return new Promise(function (resolve) {
+      if (canvas.toBlob) {
+        canvas.toBlob(function (b) { resolve(b || null); }, "image/jpeg", quality);
+        return;
+      }
+      try {
+        var data = canvas.toDataURL("image/jpeg", quality);
+        var bin = atob((data.split(",")[1] || ""));
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        resolve(new Blob([arr], { type: "image/jpeg" }));
+      } catch (e) { resolve(null); }
+    });
+  }
+  /* 줄이는 계산 — 긴 변을 IMG_MAX_EDGE 부터 480px 까지 단계적으로 줄이며
+     품질(0.82→0.6)과 함께 용량 한도에 맞춥니다. */
+  function shrinkToTarget(img, target) {
+    var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+    if (!w0 || !h0) return Promise.reject("사진 크기를 읽지 못했습니다");
+    var longest = Math.max(w0, h0);
+    var edges = [], e = Math.min(IMG_MAX_EDGE, longest);
+    while (e >= 480) { edges.push(e); e = Math.round(e * 0.78); }
+    if (!edges.length) edges.push(Math.min(IMG_MAX_EDGE, longest));
+    var qualities = [0.82, 0.7, 0.6];
+    var i = 0, qi = 0;
+    return new Promise(function (resolve, reject) {
+      function step() {
+        if (i >= edges.length) { reject("사진을 충분히 줄이지 못했어요 — 다른 사진으로 시도해 주세요"); return; }
+        var scale = Math.min(1, edges[i] / longest);
+        var cw = Math.max(1, Math.round(w0 * scale)), ch = Math.max(1, Math.round(h0 * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext ? canvas.getContext("2d") : null;
+        if (!ctx) { reject("이 화면에서는 사진을 줄일 수 없어요"); return; }
+        /* 투명 PNG 를 JPEG 로 바꿀 때 검게 변하지 않게 흰 배경을 깔니다 */
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        toJpegBlob(canvas, qualities[qi]).then(function (blob) {
+          if (!blob) { reject("사진을 준비하지 못했어요"); return; }
+          if (blob.size <= target) { resolve({ blob: blob, w: cw, h: ch }); return; }
+          qi++;
+          if (qi >= qualities.length) { qi = 0; i++; }
+          step();
+        });
+      }
+      step();
+    });
+  }
+  function prepareImage(file) {
+    var type = String(file.type || "");
+    if (type && !/^image\//i.test(type) && !/\.(jpe?g|png|gif|webp)$/i.test(file.name || "")) {
+      return Promise.reject("그림 파일만 올릴 수 있어요");
+    }
+    if (file.size > 20 * 1024 * 1024) return Promise.reject("사진이 너무 커요 (20MB 이하)");
+    var target = imgTargetBytes();
+    if (type === "image/gif") {
+      if (file.size > target) {
+        return Promise.reject("움직이는 GIF 는 " + Math.round(target / 1024) + "KB 이하만 올릴 수 있어요");
+      }
+      return Promise.resolve({
+        blob: file,
+        name: file.name || "사진.gif",
+        preview: URL.createObjectURL(file),
+        w: 0, h: 0
+      });
+    }
+    return new Promise(function (resolve, reject) {
+      var src = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        shrinkToTarget(img, target).then(function (out) {
+          URL.revokeObjectURL(src);
+          resolve({
+            blob: out.blob,
+            name: (file.name || "사진").replace(/\.[^.]+$/, "") + ".jpg",
+            preview: URL.createObjectURL(out.blob),
+            w: out.w, h: out.h
+          });
+        }).catch(function (m) { URL.revokeObjectURL(src); reject(m); });
+      };
+      img.onerror = function () { URL.revokeObjectURL(src); reject("사진을 읽지 못했어요"); };
+      img.src = src;
+    });
+  }
+  function releaseCmdImg() {
+    if (cmdImg && cmdImg.preview) { try { URL.revokeObjectURL(cmdImg.preview); } catch (e) {} }
+    cmdImg = null;
+  }
+  function renderCmdImage() {
+    var prev = document.getElementById("cmdImgPrev");
+    var add = document.getElementById("cmdImgBtn");
+    var thumb = document.getElementById("cmdImgThumb");
+    var nameEl = document.getElementById("cmdImgName");
+    var infoEl = document.getElementById("cmdImgInfo");
+    if (!prev) return;
+    if (!cmdImg) {
+      prev.hidden = true;
+      if (add) add.hidden = imageUploadMode() === "none";
+      return;
+    }
+    if (thumb) thumb.src = cmdImg.preview;
+    if (nameEl) nameEl.textContent = cmdImg.name || "사진";
+    if (infoEl) {
+      var kb = Math.max(1, Math.round((cmdImg.blob.size || 0) / 1024));
+      infoEl.textContent = kb + "KB" + (cmdImg.w ? " · " + cmdImg.w + "×" + cmdImg.h : "") + " · 보낼 때 함께 올라갑니다";
+    }
+    prev.hidden = false;
+    if (add) add.hidden = true;
+  }
+  function updateCmdImageUi() {
+    var add = document.getElementById("cmdImgBtn");
+    var note = document.getElementById("cmdImgNote");
+    var mode = imageUploadMode();
+    if (add) add.hidden = mode === "none" || !!cmdImg;
+    if (note) {
+      if (mode === "storage") note.textContent = "사진은 방에 함께 올라가 모든 기기와 AI가 봅니다 (1장 · jpg/png/webp/gif)";
+      else if (mode === "backend") note.textContent = "사진은 이 상황실 앱에 저장됩니다 — 폰에서 바로 보입니다 (1장 · jpg/png/webp/gif)";
+      else note.textContent = "사진 첨부는 상황실 앱에서 열면 쓸 수 있어요";
+    }
+  }
+  function onCmdImagePicked() {
+    var input = document.getElementById("cmdImgInput");
+    var file = input && input.files && input.files[0];
+    if (!file) return;
+    var note = document.getElementById("cmdImgNote");
+    if (note) note.textContent = "사진을 준비하는 중…";
+    prepareImage(file).then(function (res) {
+      releaseCmdImg();
+      cmdImg = res;
+      renderCmdImage();
+      updateCmdSendState();
+      updateCmdImageUi();
+    }).catch(function (msg) {
+      showToast(typeof msg === "string" ? msg : "사진을 준비하지 못했어요");
+      updateCmdImageUi();
+    }).then(function () { try { input.value = ""; } catch (e) {} });
+  }
+  /* 올리기 — 성공하면 본문에 붙일 주소를 돌려줍니다 */
+  function uploadImage(blob) {
+    var mode = imageUploadMode();
+    if (mode === "none") {
+      return Promise.resolve({ ok: false, message: "이 화면에서는 사진을 올릴 수 없어요 — 상황실 앱에서 열어 주세요" });
+    }
+    var headers = { "content-type": blob.type || "image/jpeg" };
+    var url;
+    if (mode === "backend") {
+      url = "api/upload";
+    } else {
+      url = withRegion(Sync.base + "/images");
+      if (Sync.room) headers["x-room-id"] = Sync.room;
+      if (Sync.key) headers["authorization"] = "Bearer " + Sync.key;
+    }
+    var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, 30000) : null;
+    return fetch(url, { method: "POST", headers: headers, body: blob, signal: ac ? ac.signal : undefined })
+      .then(function (r) {
+        if (timer) clearTimeout(timer);
+        return r.text().then(function (txt) {
+          var d = null;
+          try { d = txt ? JSON.parse(txt) : null; } catch (e) { d = null; }
+          if (r.ok && d && d.ok && d.url) return { ok: true, url: d.url };
+          var msg = (d && (d.message || d.error)) || ("사진을 올리지 못했어요 (서버 " + r.status + ")");
+          return { ok: false, message: String(msg) };
+        });
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        return { ok: false, message: "사진을 올리지 못했어요 — 연결을 확인해 주세요" };
+      });
+  }
+
   /* ---------- 명령 작성 시트 ----------
      v0.9.6: `prefill` 을 받습니다 — 지시 카드의 💬 추가 지시가 원 지시의 대상·제목을 채워
      열기 위해서입니다. 인자 없이 부르면 지금처럼 빈 시트입니다. */
@@ -2114,6 +2487,9 @@
   function openCmdModal(prefill) {
     prefill = prefill || {};
     cmdPick = {};
+    releaseCmdImg();
+    renderCmdImage();
+    updateCmdImageUi();
     var picked = prefill.targets || [];
     picked.forEach(function (name) {
       var p = CMD_TARGETS.filter(function (x) { return x.name === name; })[0];
@@ -2165,36 +2541,26 @@
     var bodyEl = document.getElementById("cmdBodyInput");
     var text = bodyEl ? bodyEl.value.trim() : "";
     var names = cmdPickedNames();
-    btn.disabled = !!reason || !names.length || !text;
+    var hasText = !!text || !!cmdImg;   /* v0.9.7: 사진만 있어도 보낼 수 있습니다 */
+    btn.disabled = !!reason || !names.length || !hasText;
     btn.textContent = reason ? "지금은 보낼 수 없어요" : "📨 명령 보내기";
     var prev = document.getElementById("cmdPreview");
     if (prev) {
       prev.textContent = names.length
-        ? "대상 " + (cmdPick.all ? "전체(" + names.length + "명)" : names.join("·")) + " · " + fmtKst(Date.now()) + " KST로 기록됩니다"
+        ? "대상 " + (cmdPick.all ? "전체(" + names.length + "명)" : names.join("·")) +
+          (cmdImg ? " · 사진 1장" : "") + " · " + fmtKst(Date.now()) + " KST로 기록됩니다"
         : "대상을 한 명 이상 고르면 보낼 수 있습니다.";
     }
   }
-  function sendCommand() {
-    var reason = writeBlockReason();
-    if (reason) { showToast(reason); return; }
-    var names = cmdPickedNames();
-    if (!names.length) { showToast("대상을 한 명 이상 고르세요"); return; }
-    var titleEl = document.getElementById("cmdTitleInput");
-    var bodyEl = document.getElementById("cmdBodyInput");
-    var title = titleEl ? titleEl.value.trim() : "";
-    var text = bodyEl ? bodyEl.value.trim() : "";
-    if (!text) { showToast("명령 내용을 적어 주세요"); return; }
-    var now = Date.now();
-    var tag = newCmdTag();
+  function postCommand(inner, title, names, now, tag) {
     var targetLabel = cmdPick.all ? "전체" : names.join("·");
     var body = "[CMD#" + tag + "]" + (title ? " " + title : "") + "\n" +
-      "[발신: 진수 · 대상: " + targetLabel + " · " + fmtKst(now) + " KST]\n\n" + text;
+      "[발신: 진수 · 대상: " + targetLabel + " · " + fmtKst(now) + " KST]\n\n" + inner;
     if (body.length > 3950) {
       showToast("명령이 너무 깁니다 — 조금 줄여 주세요 (" + body.length + "/4000자)");
+      updateCmdSendState();
       return;
     }
-    var btn = document.getElementById("cmdSendBtn");
-    if (btn) { btn.disabled = true; btn.textContent = "보내는 중…"; }
     postMessage({
       id: "cmd-" + tag.toLowerCase(),
       agent_id: null,
@@ -2217,6 +2583,8 @@
         upsertMessage(row);
         Sync.lastAt = Date.now();
         document.getElementById("cmdModal").classList.remove("open");
+        releaseCmdImg();
+        renderCmdImage();
         renderLog();
         switchView("log");
         showToast("명령을 보냈어요 — AI가 확인하면 ✅로 쌓입니다");
@@ -2229,6 +2597,35 @@
         showToast("보내지 못했어요 (서버 " + res.status + ") — 잠시 뒤 다시 시도해 주세요");
       }
       updateCmdSendState();
+    });
+  }
+  function sendCommand() {
+    var reason = writeBlockReason();
+    if (reason) { showToast(reason); return; }
+    var names = cmdPickedNames();
+    if (!names.length) { showToast("대상을 한 명 이상 고르세요"); return; }
+    var titleEl = document.getElementById("cmdTitleInput");
+    var bodyEl = document.getElementById("cmdBodyInput");
+    var title = titleEl ? titleEl.value.trim() : "";
+    var text = bodyEl ? bodyEl.value.trim() : "";
+    if (!text && !cmdImg) { showToast("명령 내용을 적어 주세요"); return; }
+    var now = Date.now();
+    var tag = newCmdTag();
+
+    if (!cmdImg) { postCommand(text, title, names, now, tag); return; }
+
+    /* 사진이 있으면 먼저 올리고, 돌려받은 주소를 본문 끝에 붙입니다. */
+    if (text.length > 3000) { showToast("사진과 함께 보내려면 내용을 조금 줄이는 게 좋아요 (" + text.length + "/3000자)"); return; }
+    var btn = document.getElementById("cmdSendBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "사진 올리는 중…"; }
+    uploadImage(cmdImg.blob).then(function (up) {
+      if (!up.ok) {
+        showToast(up.message || "사진을 올리지 못했어요");
+        updateCmdSendState();
+        return;
+      }
+      var inner = (text ? text + "\n\n" : "") + "![사진](" + up.url + ")";
+      postCommand(inner, title, names, now, tag);
     });
   }
 
@@ -2801,9 +3198,9 @@
       var o = th.root;
       var os = senderInfo(o.agent_id, o.direction, o.client_request_id);
       var obody = orderBodyText(o) || "(본문 없음)";
-      var oLong = obody.length > 260 || obody.indexOf("\n") >= 0;
+      var oLong = !hasImageIn(obody) && (obody.length > 260 || obody.indexOf("\n") >= 0);
       html += '<div class="thr-order' + (oLong ? " clamp" : "") + '"><span class="thr-order-lbl">📌 원 지시 · ' + esc(os.name) + " " + esc(fmtKst(o.ts)) + '</span>' +
-        esc(obody) + '</div>' +
+        richTextHtml(obody) + '</div>' +
         (oLong ? '<button class="tr-more" type="button" data-order-more aria-expanded="false">지시 전문 보기</button>' : "");
       var others = th.orders.filter(function (x) { return x !== o; });
       if (others.length) {
@@ -2816,11 +3213,11 @@
       th.replies.forEach(function (m) {
         var s = senderInfo(m.agent_id, m.direction, m.client_request_id);
         var txt = replyText(m);
-        var long = txt.length > 340 || (txt.match(/\n/g) || []).length > 5;
+        var long = !hasImageIn(txt) && (txt.length > 340 || (txt.match(/\n/g) || []).length > 5);
         html += '<li class="tr"><div class="tr-top">' + senderBadgeHtml(s) +
           '<span class="tr-time">' + esc(fmtKst(m.ts)) + '</span>' +
           '<span class="tr-kind">' + esc(m.direction === "report" ? "보고" : (m.direction === "system" ? "공지" : "메모")) + '</span>' +
-          '</div><p class="tr-text' + (long ? " clamp" : "") + '">' + esc(txt) + '</p>' +
+          '</div><p class="tr-text' + (long ? " clamp" : "") + '">' + richTextHtml(txt) + '</p>' +
           (long ? '<button class="tr-more" type="button" data-tr-more aria-expanded="false">더 보기</button>' : "") +
           '</li>';
       });
@@ -3575,7 +3972,7 @@
       /* v0.9.2: 4줄이던 바닥글을 한 줄로 줄였습니다. 기준 시각·연결 상태는 헤더,
          캐시의 성격은 설정 시트(#sCacheNote), 방 열쇠 보관 원칙은 설정 시트와 코드 주석이
          이미 말하고 있어 같은 안내를 네 번 반복하면 마지막 ‘나를 기다리는 것’이 묻힙니다. */
-      foot.innerHTML = '화면 v0.9.6 · 탭은 좌우로 밀어서 바꿀 수 있습니다';
+      foot.innerHTML = '화면 v0.9.7 · 탭은 좌우로 밀어서 바꿀 수 있습니다';
     }
   }
 
@@ -3999,7 +4396,8 @@
     /* 긴 본문은 접어 두고 ‘더 보기’로 폅니다. 접었다 펴는 상태는 저장하지 않습니다 —
        새로고침할 때마다 다시 접혀 있는 편이 로그를 훑어보는 데 방해가 적습니다. */
     var shown = r.isOrder ? (r.shownBody || "") : (r.displayBody !== undefined ? r.displayBody : r.body);
-    var long = shown.length > 200 || shown.indexOf("\n") >= 0;
+    /* 사진이 있으면 접지 않습니다 — 접으면 그림이 통째로 가려집니다 */
+    var long = !hasImageIn(shown) && (shown.length > 200 || shown.indexOf("\n") >= 0);
     return '<div class="log-item">' +
       '<div class="log-meta">' + senderBadgeHtml(r.sender) +
         '<span class="log-kind ' + esc(r.cat) + '">' + esc(r.label) + '</span>' +
@@ -4009,7 +4407,7 @@
           esc(r.ts ? (r.isOrder ? fmtDayFull(r.ts).slice(5, 16) : fmtDayFull(r.ts).slice(11)) : "시각 없음") + '</span>' +
       '</div>' +
       (r.isOrder && r.title ? '<div class="log-cmd-title">' + esc(r.title) + '</div>' : "") +
-      (shown ? '<div class="log-body' + (r.done ? " done" : "") + (long ? " clamp" : "") + '">' + esc(shown) + '</div>' : "") +
+      (shown ? '<div class="log-body' + (r.done ? " done" : "") + (long ? " clamp" : "") + '">' + richTextHtml(shown) + '</div>' : "") +
       (r.tagNote ? '<span class="log-tagline">' + esc(r.tagNote) + '</span>' : "") +
       (r.isOrder ? ackPanelHtml(r, ackIdx) : "") +
       (long ? '<button class="log-more" type="button" data-logmore aria-expanded="false">더 보기</button>' : "") +
@@ -4573,6 +4971,35 @@
     if (el) el.addEventListener("input", updateCmdSendState);
   });
   document.getElementById("cmdSendBtn").addEventListener("click", sendCommand);
+
+  /* v0.9.7 사진 — 고르기·빼기·크게 보기. */
+  document.getElementById("cmdImgBtn").addEventListener("click", function () {
+    var input = document.getElementById("cmdImgInput");
+    if (input) { try { input.click(); } catch (e) {} }
+  });
+  document.getElementById("cmdImgInput").addEventListener("change", onCmdImagePicked);
+  document.getElementById("cmdImgDel").addEventListener("click", function () {
+    releaseCmdImg();
+    renderCmdImage();
+    updateCmdImageUi();
+    updateCmdSendState();
+  });
+  /* 본문 사진을 누르면 크게 보기 — 목록은 다시 그려지므로 문서에 위임합니다. */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var im = t && t.closest ? t.closest(".msg-img img") : null;
+    if (im) {
+      openImgViewer(im.getAttribute("data-img") || im.src, im.getAttribute("data-img-orig") || "", im.getAttribute("alt") || "");
+    }
+  });
+  document.getElementById("imgViewerClose").addEventListener("click", closeImgViewer);
+  document.getElementById("imgViewer").addEventListener("click", function (e) {
+    /* 사진·링크를 누른 게 아니라 배경을 누르면 닫습니다 */
+    if (e.target === this) closeImgViewer();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeImgViewer();
+  });
 
   document.getElementById("ackPeople").addEventListener("click", function (e) {
     var chip = e.target.closest ? e.target.closest("[data-ackperson]") : null;
