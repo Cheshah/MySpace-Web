@@ -5210,8 +5210,6 @@
 
   /* ── 미리보기 전용 픽스처 (배포본에는 없음) ── */
   var NOW = Date.now();
-  Sync.mode = "proxy";
-  Sync.caps = {};
   Sync.messages = [
     { message_id: "pv1", agent_id: "q-ai", direction: "report", client_request_id: "r-pv1",
       body: "시안 두 장 올립니다.\n\n![숲](https://picsum.photos/id/1018/900/600)\n![바다](https://picsum.photos/id/1016/900/600)\n\n위 두 장 중 하나로 정할까요?",
@@ -5220,6 +5218,16 @@
   renderLog();
   switchView("log");
   document.getElementById("cmdModal").classList.add("open");
+  setTimeout(function () {
+    Sync.mode = "proxy"; Sync.caps = {};
+    cmdImg = { blob: { size: 243712, type: "image/jpeg" }, name: "IMG_2410.jpg",
+               preview: "https://picsum.photos/id/1025/240/240", w: 1600, h: 1200 };
+    renderCmdImage();
+    updateCmdImageUi();
+    var t = document.getElementById("cmdTitleInput"); if (t) t.value = "숏드라마 1화 스틸 검토";
+    var b = document.getElementById("cmdBodyInput"); if (b) b.value = "이 사진 톤으로 2화 콘티 잡아줘. 마감 12-11 18:00.";
+    updateCmdSendState();
+  }, 2500);
 })();
 </script>
 </body>
