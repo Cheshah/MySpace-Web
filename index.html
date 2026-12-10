@@ -2928,6 +2928,7 @@
   }
   function cleanTitleLine(line) {
     return String(line || "")
+      .replace(/!\[([^\]\n]{0,120})\]\([^)\s]+\)/g, function (_m, alt) { return alt ? "📷 " + alt : "📷 사진"; })
       .replace(/^\s*\[\s*(?:주문|ORDER|지시|공지)[^\]]*\]\s*/i, "")
       .replace(/^\s*\[\s*CMD\s*#[^\]]*\]\s*/, "")
       .replace(/^\s*\[\s*(?:RESULT|결과)\s*:[^\]]*\]\s*/i, "")
@@ -2957,7 +2958,10 @@
     return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   }
   function replyOneLine(m, max) {
-    var t = replyText(m).replace(/\s+/g, " ").trim();
+    /* 사진 표기는 요약에서 "📷 사진"으로 줄입니다 — 주소가 한 줄을 다 먹지 않게 */
+    var t = replyText(m)
+      .replace(/!\[([^\]\n]{0,120})\]\([^)\s]+\)/g, function (_m, alt) { return alt ? "📷 " + alt : "📷 사진"; })
+      .replace(/\s+/g, " ").trim();
     return t.length > max ? t.slice(0, max - 1) + "…" : t;
   }
 
