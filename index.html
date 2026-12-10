@@ -2617,6 +2617,8 @@
     var title = titleEl ? titleEl.value.trim() : "";
     var text = bodyEl ? bodyEl.value.trim() : "";
     if (!text && !cmdImg) { showToast("명령 내용을 적어 주세요"); return; }
+    /* 사진만 보낼 때는 카드 제목이 비지 않게 기본 제목을 붙입니다(v0.9.7) */
+    if (!title && !text && cmdImg) title = "사진 첨부";
     var now = Date.now();
     var tag = newCmdTag();
 
