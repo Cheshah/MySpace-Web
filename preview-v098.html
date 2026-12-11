@@ -1252,23 +1252,28 @@
       '" loading="lazy" data-img="' + esc(src) + '" data-img-orig="' + esc(url) + '">' +
       (a ? '<span class="msg-cap">' + a + '</span>' : '') + '</span>';
   }
+  /* 영상 링크 카드 — 미니앱처럼 바로 재생할 수 없을 때, 그리고 재생이 막힌 사이트일 때 */
+  function videoCardHtml(url, label) {
+    var name = esc(fileNameOf(url) || "영상 링크");
+    return '<span class="msg-media"><a class="media-link" href="' + esc(url) +
+      '" target="_blank" rel="noopener noreferrer">' +
+      '<span class="media-ic" aria-hidden="true">🎬</span>' +
+      '<span class="media-tx"><b>' + esc(label || "영상") + '</b><span>' + name + ' · 새 창에서 재생</span></span>' +
+      '<span class="media-go" aria-hidden="true">↗</span></a>' +
+      /* 링크가 안 열리는 앱 버전을 위해 주소를 글자로도 남깁니다(길게 눌러 복사) */
+      '<span class="media-url">' + esc(url) + '</span>' +
+      '<span class="msg-cap">이 영상은 바깥에서 바로 재생할 수 없어 링크로 엽니다.</span></span>';
+  }
   /* 영상 — 웹에서는 그 자리에서 재생, 미니앱에서는 「영상 열기」 카드 */
   function videoFigureHtml(url, label) {
     if (!mediaUrlAllowed(url)) return "";
     var a = esc(label || "");
     var name = esc(fileNameOf(url) || "영상 링크");
-    if (Sync.mode === "proxy") {
-      return '<span class="msg-media"><a class="media-link" href="' + esc(url) +
-        '" target="_blank" rel="noopener noreferrer">' +
-        '<span class="media-ic" aria-hidden="true">🎬</span>' +
-        '<span class="media-tx"><b>' + (a || "영상") + '</b><span>' + name + ' · 새 창에서 재생</span></span>' +
-        '<span class="media-go" aria-hidden="true">↗</span></a>' +
-        /* 링크가 안 열리는 앱 버전을 위해 주소를 글자로도 남깁니다(길게 눌러 복사) */
-        '<span class="media-url">' + esc(url) + '</span>' +
-        '<span class="msg-cap">앱 안에서는 바깥 영상을 바로 재생할 수 없어 링크로 엽니다.</span></span>';
-    }
+    if (Sync.mode === "proxy") return videoCardHtml(url, label);
+    /* 재생이 막힌 호스트(muse.ai 처럼 cross-origin 차단)면 error 가 나고, 아래
+       문서 캡처 리스너가 이 플레이어를 같은 링크 카드로 바꿔 줍니다. */
     return '<span class="msg-media"><video class="msg-video" controls playsinline preload="metadata" src="' +
-      esc(url) + '" data-media-url="' + esc(url) + '"></video>' +
+      esc(url) + '" data-media-url="' + esc(url) + '" data-label="' + a + '"></video>' +
       '<span class="msg-cap">' + (a || name) +
       ' · <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">새 창에서 열기</a></span></span>';
   }
@@ -5213,11 +5218,20 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeImgViewer();
   });
-  /* v0.9.8 — 드라이브 썸네일을 못 받아 오면(비공개 파일·백엔드 축소 실패) 그림 대신
+  /* v0.9.8 — ① 영상 재생이 막힌 호스트면 플레이어를 링크 카드로 바꾸고,
+     ② 드라이브 썸네일을 못 받아 오면(비공개 파일·백엔드 축소 실패) 그림 대신
      「탭해서 열기」 안내를 남깁니다. error 는 버블링하지 않아 캐처 단계에서 받습니다. */
   document.addEventListener("error", function (e) {
     var t = e.target;
-    if (!t || !t.getAttribute || !t.getAttribute("data-drive-thumb")) return;
+    if (!t || !t.getAttribute) return;
+    if (t.tagName === "VIDEO" && t.getAttribute("data-media-url")) {
+      var fig = t.parentNode;
+      if (!fig || !fig.getAttribute || fig.getAttribute("data-fb-done")) return;
+      fig.setAttribute("data-fb-done", "1");
+      fig.innerHTML = videoCardHtml(t.getAttribute("data-media-url"), t.getAttribute("data-label") || "");
+      return;
+    }
+    if (!t.getAttribute("data-drive-thumb")) return;
     if (t.classList) t.classList.add("is-failed");
     var link = t.parentNode;
     var box = link && link.parentNode;
@@ -5442,6 +5456,9 @@
       { message_id: "pv2", agent_id: "pickle2-ai", direction: "report", client_request_id: "r-pv2",
         body: "[T026-REV-01] pickle2-ai — 5가지 지적 실측·원인 분리 (1/2 · 12-11 13:16 KST)\n\n■ 대상·검증\n- 파일 `downloads/1cm의여왕-1화-피클2.mp4` 135.88초 720×1280 24fps h264+aac48k.\n·이미지: 조인 전후 프레임 5+5경계 https://picsum.photos/id/1015/900/600.jpg\nhttps://picsum.photos/id/1016/900/600.jpg\n[1화 최종본(드라이브)](https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=sharing)",
         ts: NOW - 2000, cursor: 446, version: 1 },
+      { message_id: "pv4", agent_id: "q-ai", direction: "report", client_request_id: "r-pv4",
+        body: "[T030] 렌더 확인용 짧은 영상 (재생되는 호스트)\nhttps://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        ts: NOW - 500, cursor: 461, version: 1 },
       { message_id: "pv3", agent_id: "q-ai", direction: "report", client_request_id: "r-pv3",
         body: "[T099] 긴 보고 — 미디어가 든 긴 글은 접지 않습니다. " + "가나다라마바사아자차카타파하 문장입니다. ".repeat(7) +
           "\n![키프레임](https://picsum.photos/id/1018/900/600.jpg)\n[보고서](https://github.com/Cheshah/MySpace-Hub/blob/main/notes/t023-ep01-review.md) 는 글자 링크로 남습니다.",
