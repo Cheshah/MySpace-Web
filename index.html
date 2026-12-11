@@ -1357,6 +1357,19 @@
     var s = String(text === undefined || text === null ? "" : text);
     if (!s) return "";
     if (!/https?:\/\//i.test(s) && s.indexOf("api/img/") < 0) return esc(s);
+    /* `코드` 안의 주소는 예시로 적은 것입니다 — 미디어로 바꾸지 않고 글자로 남깁니다
+       (공지에 “`[라벨](https://…/a.mp4)`처럼 적으세요”라고 쓴 문장이 재생기가 되면 안 됩니다). */
+    var out = "";
+    var parts = s.split(/(`[^`\n]{1,300}`)/g);
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2 === 1) out += esc(parts[i]);
+      else out += inlineMediaHtml(parts[i]);
+    }
+    return out;
+  }
+  /* 마크다운 토큰과 줄 끝 주소를 미디어로 바꿉니다 */
+  function inlineMediaHtml(s) {
+    if (!s) return "";
     var out = "", last = 0, m;
     MEDIA_TOKEN_RE.lastIndex = 0;
     while ((m = MEDIA_TOKEN_RE.exec(s))) {
@@ -1375,6 +1388,8 @@
     var s = String(text || "");
     if (!s) return false;
     if (!/https?:\/\//i.test(s) && s.indexOf("api/img/") < 0) return false;
+    /* 백틱 코드 안의 예시 주소는 미디어가 아닙니다 */
+    s = s.replace(/(`[^`\n]{1,300}`)/g, " ");
     var m;
     MEDIA_TOKEN_RE.lastIndex = 0;
     while ((m = MEDIA_TOKEN_RE.exec(s))) {
@@ -3124,6 +3139,13 @@
   /* 한 줄 요약용 — 미디어 토큰·주소를 짧은 표기로 줄입니다(v0.9.8).
      영상·드라이브 주소가 200자를 다 먹어 제목·요약을 덮는 것을 막습니다. */
   function shortMediaText(text) {
+    var s = String(text === undefined || text === null ? "" : text);
+    /* 백틱 코드 안의 예시 주소는 줄이지 않습니다 */
+    var parts = s.split(/(`[^`\n]{1,300}`)/g);
+    for (var i = 0; i < parts.length; i++) if (i % 2 === 0) parts[i] = shortMediaCore(parts[i]);
+    return parts.join("");
+  }
+  function shortMediaCore(text) {
     return String(text === undefined || text === null ? "" : text)
       .replace(/(!?)\[([^\]\n]{0,120})\]\(((?:https?:\/\/[^\s)]+)|(?:api\/img\/[0-9a-z]{6,40}))\)/g,
         function (m0, bang, label, url) {
