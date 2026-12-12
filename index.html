@@ -3756,7 +3756,7 @@
   }
   function directiveMetaText(th) {
     var bits = [];
-    if (th.first) bits.push("지시 " + fmtKst(th.first));
+    if (th.first) bits.push((th.orders.length ? "지시 " : "기록 ") + fmtKst(th.first));
     var want = targetPeopleOf(th);
     if (want.length) bits.push("대상 " + want.length + "명");
     if (th.replies.length) bits.push("최근 " + fmtKst(th.last));
