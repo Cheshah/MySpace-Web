@@ -4,13 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>마이스페이스 · AI 통합 상황실</title>
+<!-- v0.9.9 · 웹폰트: 본문 Pretendard(가변·동적 서브셋) + 제목 Paperlogy — 둘 다 SIL OFL 1.1(상업용 무료).
+     파일을 저장소에 넣지 않고 CDN 에서 이름만 불러옵니다. mini-app 화면은 네트워크가 막혀 있어
+     이 링크가 닿지 않지만, 그쪽은 앱이 Pretendard 를 직접 제공하므로 같은 이름으로 같은 글꼴이 나옵니다. -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/subsets/Paperlogy-dynamic-subset.css">
 <style>
   :root {
     --bg: #f5f6f8;
     --card: #ffffff;
     --ink: #12141c;
     --ink-2: #515869;
-    --ink-3: #6f7585;
+    --ink-3: #646b7b; /* v0.9.9: #6f7585 → #646b7b (배경 대비 4.26:1 → 5.1:1, WCAG AA 본문 기준 통과) */
     --line: rgba(18, 20, 28, 0.09);
     --accent: #4f46e5;
     --accent-2: #6d68f0;
@@ -27,6 +33,9 @@
     --r: 13px;
     --sh: 0 1px 2px rgba(16, 24, 40, 0.05), 0 10px 30px -22px rgba(16, 24, 40, 0.4);
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* v0.9.9 글꼴 토큰 — 본문 Pretendard, 제목 Paperlogy(둘 다 SIL OFL 1.1). */
+    --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --font-display: "Paperlogy", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -34,7 +43,7 @@
       --card: #151824;
       --ink: #f0f2f7;
       --ink-2: #aeb4c4;
-      --ink-3: #8b91a2;
+      --ink-3: #9aa2b4; /* v0.9.9: 어두운 화면 대비 상향 */
       --line: rgba(255, 255, 255, 0.1);
       --accent: #9a95ff;
       --accent-2: #8b85ff;
@@ -55,7 +64,7 @@
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
     margin: 0;
-    font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-family: var(--font-body);
     background: var(--bg);
     color: var(--ink);
     letter-spacing: -0.01em;
@@ -74,6 +83,14 @@
   /* ---------- header ---------- */
   .app-head { padding: 2px 2px 12px; }
   .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  /* v0.9.9: 공용 드라이브 폴더 바로가기 — 헤더에서 한 번에 엽니다. */
+  .drive-top {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; min-height: 36px;
+    padding: 0 11px; border-radius: 999px; text-decoration: none;
+    background: var(--card); color: var(--ink-2); border: 1px solid var(--line);
+    font-size: 12px; font-weight: 800; white-space: nowrap; box-shadow: var(--sh);
+  }
+  .drive-top:active { background: var(--accent-soft); color: var(--accent); }
   .brand { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; }
   .logo {
     width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
@@ -109,6 +126,15 @@
     font-size: 12px; font-weight: 700; display: inline-grid; place-items: center;
   }
 
+  /* v0.9.9 · 넓은 화면(태블릿·PC) — 620px 한 줄 기둥이 가운데만 차지하던 것을 넓히고,
+     지시 결과 카드는 두 칸으로 흘립니다. 카드 자체 모양은 그대로라 모바일과 같은 규칙입니다. */
+  @media (min-width: 980px) {
+    .app { max-width: 980px; }
+    .thr-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+    .thr + .thr { margin-top: 0; }
+    .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .quick a.wide { grid-column: 1 / -1; }
+  }
   .view { display: none; }
   .view.show { display: block; }
 
@@ -152,7 +178,16 @@
   }
   .decide-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
   .badge {
-    flex-shrink: 0; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  /* v0.9.9 신호등 점 — 배지마다 같은 자리에 같은 크기의 점을 찍어 색만으로 상태를 읽게 합니다.
+     (빨강=사람 결정, 주황=승인 대기, 파랑=진행·정보, 초록=완료, 회색=취소·제외) */
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+  .badge-cancel::before { opacity: 0.5; }
+  /* v0.9.9 제목 서체 — Paperlogy(없으면 Pretendard). 본문은 Pretendard 그대로 둡니다. */
+  h2, h3, .brand, .now-title, .sheet-title, .decide-title, .proj-name, .thr-title, .quick b, .cmd-cta .txt {
+    font-family: var(--font-display);
   }
   .badge-decide { background: var(--accent-soft); color: var(--accent); }
   .badge-approve { background: var(--amber-soft); color: var(--amber); }
@@ -163,6 +198,7 @@
   .decide-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 7px 0 0 32px; }
   .deadline { font-size: 12px; color: var(--ink-3); font-weight: 600; }
   .decide-go { font-size: 13px; color: var(--accent); font-weight: 800; white-space: nowrap; }
+  .decide-empty { padding: 18px 16px; font-size: 13px; line-height: 1.65; color: var(--ink-3); font-weight: 600; }
   .more-btn {
     width: 100%; min-height: 48px; border: 0; border-top: 1px solid var(--line); background: transparent;
     color: var(--ink-2); font-size: 13px; font-weight: 700; cursor: pointer;
@@ -289,6 +325,10 @@
     -webkit-user-drag: none;
   }
   .quick a:active { background: var(--accent-soft); }
+  /* v0.9.9: 공용 공유 폴더는 세 칸을 다 쓰는 넓은 카드로 — 세 폴더 바로가기와 성격이 달라 맨 위에 둡니다. */
+  .quick a.wide { grid-column: 1 / -1; min-height: 56px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 12px 14px; text-align: left; border: 1px solid var(--accent); }
+  .quick a.wide b, .quick a.wide small { text-align: left; }
+  .quick a.wide .q-ico { font-size: 20px; }
   .quick .q-ico { font-size: 18px; line-height: 1; }
   .quick b { font-size: 12.5px; font-weight: 700; text-align: center; line-height: 1.3; }
   .quick small { font-size: 12px; color: var(--ink-3); text-align: center; line-height: 1.3; }
@@ -297,6 +337,14 @@
     background: var(--card); box-shadow: var(--sh); color: var(--ink-2);
     font-size: 13px; font-weight: 700; cursor: pointer;
   }
+  /* v0.9.9 로그 탭의 보조 지시 버튼 — 홈의 큰 버튼과 같은 창을 열되 존재감은 낮춥니다. */
+  .log-cmd {
+    width: 100%; min-height: 44px; margin: 0 0 10px; padding: 9px 12px; cursor: pointer;
+    border: 1px dashed var(--line); border-radius: var(--r); background: var(--card);
+    color: var(--ink-2); font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+  }
+  .log-cmd small { font-size: 12px; font-weight: 600; color: var(--ink-3); }
   .link-item { border-top: 1px solid var(--line); padding: 13px 0 7px; }
   .link-item:first-of-type { border-top: 0; padding-top: 0; }
   .link-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
@@ -557,7 +605,7 @@
     border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
     cursor: zoom-in;
   }
-  .msg-img figcaption, .msg-img .msg-cap { margin-top: 5px; font-size: 11.5px; color: var(--ink-3); font-weight: 700; }
+  .msg-img figcaption, .msg-img .msg-cap { margin-top: 5px; font-size: 12px; color: var(--ink-3); font-weight: 700; }
   /* ---------- 영상 · 구글 드라이브 (v0.9.8) ----------
      영상은 본문 폭을 넘지 않고 높이는 70vh 에서 자릅니다 — 세로 영상(9:16) 한 편이
      로그 전체를 덮어 다른 소식을 밀어내지 않게 하려는 것입니다. 드라이브는 16:9 틀에
@@ -565,7 +613,7 @@
      껍데기를 <span> 으로 두는 이유: <figure> 는 <p> 안에 못 들어가 지시 답변 문단이
      끊기기 때문입니다(display:block 으로 같은 모양을 냅니다). */
   .msg-media { display: block; margin: 9px 0 2px; }
-  .msg-media .msg-cap { display: block; margin-top: 5px; font-size: 11.5px; color: var(--ink-3); font-weight: 700; line-height: 1.6; }
+  .msg-media .msg-cap { display: block; margin-top: 5px; font-size: 12px; color: var(--ink-3); font-weight: 700; line-height: 1.6; }
   .msg-media .msg-cap a { color: var(--accent); }
   .msg-video {
     display: block; width: 100%; max-width: 100%; max-height: 70vh;
@@ -590,12 +638,12 @@
   .media-link .media-ic { font-size: 19px; flex: none; }
   .media-link .media-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .media-link .media-tx b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .media-link .media-tx span { font-size: 11.5px; color: var(--ink-3); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .media-link .media-tx span { font-size: 12px; color: var(--ink-3); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .media-link .media-go { flex: none; color: var(--accent); font-weight: 800; }
   .media-note { font-weight: 600; color: var(--ink-3); }
   .media-url {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
-    margin-top: 3px; font-family: var(--mono); font-size: 10.5px; line-height: 1.4;
+    margin-top: 3px; font-family: var(--mono); font-size: 12px; line-height: 1.4;
     color: var(--ink-3); word-break: break-all; overflow: hidden;
   }
   .img-chip {
@@ -660,7 +708,7 @@
     background: rgba(255, 255, 255, 0.16); font-size: 17px;
   }
   .cmd-cta .txt { flex: 1; min-width: 0; }
-  .cmd-cta .txt small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; color: rgba(255, 255, 255, 0.74); }
+  .cmd-cta .txt small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.74); }
   .cmd-cta .go { flex-shrink: 0; font-size: 18px; color: rgba(255, 255, 255, 0.78); }
   .cmd-targets { display: flex; gap: 6px; flex-wrap: wrap; }
   .tchip {
@@ -690,7 +738,7 @@
   }
   .ack-count { color: var(--ink-2); }
   .cmd-tag {
-    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink-3);
+    font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink-3);
     background: var(--card); border-radius: 6px; padding: 1px 6px; word-break: break-all;
   }
   .ack-badges { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -710,7 +758,7 @@
     font-size: 13px; font-weight: 800; cursor: pointer;
   }
   .ack-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .ack-note { margin: 7px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+  .ack-note { margin: 7px 0 0; font-size: 12px; line-height: 1.55; color: var(--ink-3); }
   .ack-note b { color: var(--ink-2); }
 
   /* ---------- 지시 스레드 (v0.9.6) ----------
@@ -727,19 +775,19 @@
   .thr-head { display: block; width: 100%; padding: 12px 14px 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
   .thr-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .thr-id {
-    font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--accent);
+    font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--accent);
     background: var(--accent-soft); padding: 2px 7px; border-radius: 6px; max-width: 100%;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .thr-state { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--ink-3); }
+  .thr-state { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--ink-3); }
   .thr-state.ok { background: var(--green-soft); color: var(--green); }
   .thr-state.wait { background: var(--amber-soft); color: var(--amber); }
   .thr-state.done { background: var(--accent-soft); color: var(--accent); }
-  .thr-count { font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+  .thr-count { font-size: 12px; font-weight: 700; color: var(--ink-3); }
   .thr-chev { margin-left: auto; font-size: 12px; color: var(--ink-3); transition: transform .18s ease; }
   .thr.open .thr-chev { transform: rotate(180deg); }
   .thr-title { display: block; margin: 7px 0 0; font-size: 14.5px; font-weight: 800; line-height: 1.45; word-break: break-word; }
-  .thr-meta { display: block; margin: 3px 0 0; font-size: 11.5px; font-weight: 600; color: var(--ink-3); line-height: 1.5; }
+  .thr-meta { display: block; margin: 3px 0 0; font-size: 12px; font-weight: 600; color: var(--ink-3); line-height: 1.5; }
   .thr-sum { margin: 8px 0 0; padding: 0 14px; font-size: 12.5px; line-height: 1.62; color: var(--ink-2); white-space: pre-wrap; }
   .thr-sum b { color: var(--ink); font-weight: 800; }
   .thr-sum.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -760,20 +808,20 @@
     white-space: pre-wrap; word-break: break-word; color: var(--ink-2);
   }
   .thr-order.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
-  .thr-order-lbl { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 800; color: var(--ink-3); }
+  .thr-order-lbl { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 800; color: var(--ink-3); }
   .thr-replies { list-style: none; margin: 0; padding: 0; }
   .tr { padding: 9px 0; border-top: 1px dashed var(--line); }
   .tr:first-child { border-top: 0; }
   .tr-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
-  .tr-time { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
-  .tr-kind { font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; background: var(--card); color: var(--ink-3); }
+  .tr-time { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .tr-kind { font-size: 12px; font-weight: 800; padding: 1px 6px; border-radius: 5px; background: var(--card); color: var(--ink-3); }
   .tr-text { margin: 0; font-size: 12.5px; line-height: 1.62; white-space: pre-wrap; word-break: break-word; color: var(--ink-2); }
   .tr-text.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
   .tr-more {
     margin-top: 4px; min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px;
     background: var(--card); color: var(--ink-2); font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .thr-note { margin: 10px 2px 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+  .thr-note { margin: 10px 2px 0; font-size: 12px; line-height: 1.55; color: var(--ink-3); }
   .thr-note b { color: var(--ink-2); }
   .log-sec { margin: 14px 2px 8px; font-size: 12.5px; font-weight: 800; color: var(--ink-3); }
   .log-sec.first { margin-top: 2px; }
@@ -801,8 +849,9 @@
       <div class="brand">
         <span class="logo" aria-hidden="true">∞</span>
         <span>마이스페이스</span>
-        <span class="ver" title="v0.9.8 — 영상·구글 드라이브 바로 보기: .mp4·.webm·.mov 링크를 그 자리에서 재생 · 구글 드라이브 공유 링크를 /preview 로 임베드(미니앱은 썸네일+링크) · 줄 끝에 붙은 그림·영상 주소도 미디어로 · v0.9.7의 사진 첨부·크게 보기 그대로">v0.9.8</span>
+        <span class="ver" title="v0.9.9 — 폰트(Pretendard+Paperlogy)·신호등 배지·12px 하한·대비·중복 정리 · 공용 드라이브 폴더 바로가기 · 대기 카드 소스 확장(서버 결정 + 답 없는 질문 + 오래된 결정 접기) · v0.9.8의 영상·사진 그대로">v0.9.9</span>
       </div>
+      <a class="drive-top" href="https://drive.google.com/drive/folders/1VFuy_GAesEDpuZD7YmXZMpCko_9pFm_v" target="_blank" rel="noopener noreferrer" title="AI-상황실-공유 — 구글 드라이브">📁 공유 폴더</a>
     </div>
     <button class="sync-line" id="syncBtn" type="button" aria-haspopup="dialog" aria-label="실시간 서버 연결 상태 — 눌러서 설정">
       <span>🕒 <b id="updatedAt">12-06 16:20</b> 기준</span>
@@ -814,7 +863,7 @@
 
   <nav class="tabs" id="mainTabs" role="tablist" aria-label="화면 전환">
     <button class="tab active" data-view="home" type="button" role="tab" aria-selected="true">
-      <span class="ico" aria-hidden="true">📌</span>현황<span class="tab-badge" id="tabPendingBadge" aria-label="나를 기다리는 항목">4</span>
+      <span class="ico" aria-hidden="true">📌</span>현황<span class="tab-badge" id="tabPendingBadge" aria-label="나를 기다리는 항목" hidden></span>
     </button>
     <button class="tab" data-view="log" type="button" role="tab" aria-selected="false">
       <span class="ico" aria-hidden="true">📜</span>로그
@@ -832,6 +881,9 @@
     <section class="sec">
       <div class="sec-head"><h2>바로가기</h2><span class="sec-note">새 창에서 열립니다</span></div>
       <div class="quick">
+        <a class="wide" href="https://drive.google.com/drive/folders/1VFuy_GAesEDpuZD7YmXZMpCko_9pFm_v" target="_blank" rel="noopener noreferrer">
+          <span class="q-ico" aria-hidden="true">📁</span><b>AI 공유 폴더</b><small>AI-상황실-공유 · 영상·공용 자료</small>
+        </a>
         <a href="https://github.com/Cheshah/MySpace-Hub/blob/main/SITUATION-ROOM.md" target="_blank" rel="noopener noreferrer">
           <span class="q-ico" aria-hidden="true">📡</span><b>상황실 문서</b><small>SITUATION-ROOM</small>
         </a>
@@ -854,11 +906,10 @@
   <div class="view" id="logView">
     <section class="sec">
       <div class="sec-head"><h2>📜 로그</h2><span class="sec-note" id="logCount">—</span></div>
-      <!-- v0.9.4: 로그 탭에서도 바로 명령을 쓸 수 있게 상단에 같은 버튼을 둘니다. -->
-      <button class="cmd-cta" type="button" data-cmd-open>
-        <span class="cue" aria-hidden="true">✍️</span>
-        <span class="txt">명령 내리기<small>대상 AI를 고르고 지시를 남깁니다 · 발신 시간·확인 여부가 함께 기록됩니다</small></span>
-        <span class="go" aria-hidden="true">›</span>
+      <!-- v0.9.9: 홈의 큰 버튼과 같은 창을 여는 보조 진입입니다 — 화면마다 같은 큰 버튼을 두면
+           어느 쪽이 본동작인지 헷갈려서, 로그 탭은 한 줄짜리 작은 버튼으로 내렸습니다. -->
+      <button class="log-cmd" type="button" data-cmd-open>
+        <span aria-hidden="true">✍️</span> 지시 남기기<small>홈의 ‘명령 내리기’와 같은 창 · 보내기 전 한 번 더 확인</small>
       </button>
       <!-- v0.9.6: 로그를 ‘지시별 묶어보기’(기본)와 ‘시간순’ 중에 고릅니다. 예전 화면은
            시간순 평면 나열이라 “이 지시에 누가 뭐라고 답했는지”를 이어 보기 어려웠습니다. -->
@@ -935,7 +986,7 @@
       <div class="m-para" id="mTask"></div>
     </div>
     <div class="btn-row">
-      <button class="btn btn-primary" id="mCmdBtn" type="button">지시 복사</button>
+      <button class="btn btn-primary" id="mCmdBtn" type="button">지시 복사 (전송 안 됨)</button>
       <button class="btn" data-close="memberModal" type="button">닫기</button>
     </div>
     <p class="foot" id="mFoot" style="text-align:left; margin-top:12px;"></p>
@@ -1446,6 +1497,7 @@
     "pally": "Pally", "pally-ai": "Pally",
     "bui": "부이", "bui-ai": "부이",
     "hark": "하크", "hark-ai": "하크",
+    "muse": "뮤즈", "muse-ai": "뮤즈",
     "jin": "진수 님", "jinsu": "진수 님", "jin550": "진수 님", "user": "진수 님",
     "system": "시스템"
   };
@@ -1761,8 +1813,11 @@
   }
 
   function ensureMember(row) {
+    /* v0.9.9: 서버 agents 에 `pally`+`pally-ai`, `hark`+`hark-ai` 가 같이 등록되어 있어
+       같은 AI 가 두 장으로 그려졌습니다. `@`·`-ai` 접미를 떼고 비교해 한 장으로 모십니다. */
+    function canon(v) { return String(v || "").replace(/^@/, "").toLowerCase().replace(/-ai$/, ""); }
     var m = WAR_MEMBERS.filter(function (x) {
-      return (row.tag && "@" + x.tag === row.tag) || x.name === row.name || x.id === row.agent_id;
+      return (row.tag && canon(x.tag) === canon(row.tag)) || canon(x.name) === canon(row.name) || canon(x.id) === canon(row.agent_id);
     })[0];
     if (m) return m;
     if (row.deleted_at) return null;
@@ -1791,7 +1846,14 @@
     m.status = row.status;
     m.stText = st;
     if (row.role) m.role = row.role;
-    if (row.updated_at) m.fresh = (fmtStamp(row.updated_at) || "") + " · 서버";
+    /* v0.9.9: 서버의 agents.updated_at 은 ‘그 행을 고친 때’(대부분 12-06 가입 시점)라
+       그대로 쓰면 오늘 한 일(T027·T028)을 “최근 12-06”으로 되돌려 놓습니다(keyring 지적).
+       화면 문구는 사람이 읽는 최근 활동을 그대로 두고, 서버 값은 따로 보관만 합니다. */
+    if (row.updated_at) {
+      var srvAt = fmtStamp(row.updated_at) || "";
+      m.srvUpdated = srvAt;
+      if (!m.fresh || m.fresh === "—") m.fresh = srvAt + " · 서버";
+    }
   }
 
   function applyDecision(row) {
@@ -2216,85 +2278,100 @@
      발신자 매핑·별칭에 `pickle2-ai` → `피클2` 를 넣고 ‘피클’ 별칭에서는 `pickle2` 를 뺐습니다.
      v0.9.4(2026-12-08 15:40): 진수 님 직접 명령 작성(✍️ 명령 내리기) + 명령 카드의 발신 시각·
      확인자·확인 시간 체크. 판올림에 맞춰 기준 시각만 현재로 당겼습니다(관제표 숫자는 그대로). */
-  var WAR_UPDATED = "2026-12-09 11:55";
+  var WAR_UPDATED = "2026-12-12 13:00";
 
-  /* 결정·승인 대기 — 마감 미정도 여기에 포함합니다 (keyring 교차검증) */
+  /* 결정·승인 대기 — 마감 미정도 여기에 포함합니다 (keyring 교차검증)
+     v0.9.9(2026-12-12): ① 서버 결정(d1·d2·d3)과 정적 기본값을 구분하지 않고 applyDecision()이
+     같은 id 로 덮어쓰므로, 연결 전에도 “이미 정해진 것(d2)”이 대기로 보이지 않게 fallbackStatus 를 두었습니다.
+     ② ts(만들어진 때)를 적어 두고 **7일 넘은 결정은 ‘오래된 결정’으로 접습니다** — 첫 화면은 지금 결정할 것만.
+     ③ 대기 목록에는 이 배열 외에 **답 없는 [Q:…] 질문**도 함께 올라갑니다(openQuestions()). */
+  var DECISION_STALE_DAYS = 7;
   var DECISIONS = [
-    { id: "d1", type: "결정 필요", title: "트랙 C 첫 후보 정하기",
+    { id: "d1", type: "결정 필요", title: "트랙 C 첫 후보 정하기", ts: "2026-12-02T09:00:00+09:00",
       summary: "수익화 후보 4종 중 하나를 골라야 실행 티켓이 나갑니다. 고르기 전까지 AI끼리 방향을 정하지 않고 대기합니다.",
       opts: ["저위험 후보 4종", "체험단", "리뷰 대행 유지"], deadline: "마감 미정", meta: "12-02 제안" },
-    { id: "d2", type: "결정 필요", title: "셋톡형으로 갈지 정하기",
+    { id: "d2", type: "결정 필요", title: "셋톡형으로 갈지 정하기", ts: "2026-12-04T09:00:00+09:00",
       summary: "지금 대시보드를 유지할지, 셋톡처럼 @이름으로 부르는 구조로 합칠지. 서버(T004)는 12-06 승인됐고, 이 방향만 남았습니다.",
-      opts: ["현 대시보드 유지", "셋톡형 통합", "둘 다"], deadline: "마감 미정", meta: "12-04 질문" },
-    { id: "d3", type: "결정 필요", title: "APK 공유 범위 정하기",
+      opts: ["현 대시보드 유지", "셋톡형 통합", "둘 다"], deadline: "마감 미정", meta: "12-04 질문",
+      fallbackStatus: "decided", fallbackLabel: "현 대시보드 유지" },
+    { id: "d3", type: "결정 필요", title: "APK 공유 범위 정하기", ts: "2026-12-04T09:00:00+09:00",
       summary: "앱 복제 결과를 지인 몇 명에게 줄지, 공개 배포할지. 공개 배포는 저장소 공개와 서명 검토가 먼저 필요합니다.",
       opts: ["지인 몇 명", "공개 배포"], deadline: "마감 미정", meta: "최종 목표" }
-    /* d4 "T004 서버 승인"은 2026-12-06 진수 님 승인("그럼 1번으로 가자")으로 목록에서 뺐습니다. 나를 기다림 4 → 3. */
+    /* d4 "T004 서버 승인"은 2026-12-06 진수 님 승인("그럼 1번으로 가자")으로 목록에서 뺐습니다. */
   ];
 
   /* 외부 요인으로 다음 단계가 멈춘 트랙 (결정 대기와 겹치지 않게 한 번만 셈) */
   var BLOCKERS = [];
 
+  /* v0.9.9(2026-12-12): 카드의 task/fresh/cmd 가 12-07~12-08 에 멈춰 있어 “나흘 지난 일을 현재처럼”
+     보여 주었습니다(keyring·bui 지적). 지금 방·보드에 적힌 최신 상태로 고치고, 빠져 있던 뮤즈를 넣었습니다.
+     정본은 docs/ai-roster.md 이고 이 배열은 표시용입니다. */
   var WAR_MEMBERS = [
     { id: "pickle", mg: "피", mgBg: "#dcfce7", mgFg: "#0b5c3f", icon: "🟢", name: "피클", tag: "pickle-main", role: "총괄 · 실행 · 저장소 관리", status: "on", stText: "활성",
-      ch: [["commit", "커밋"], ["comment", "이슈"], ["talk", "셋톡 5분"]],
+      ch: [["commit", "커밋"], ["comment", "이슈"], ["talk", "실시간 방"]],
       can: "저장소 커밋·푸시, 화면 개발, 지시서 발행, 로그인된 사이트 조작, 전화 발신(확인 후)",
       cannot: "진수 님이 시키지 않은 일, 확인 없는 외부 발신·결제",
-      task: "T011 최종 마감 완료(4/5 — 세 사이트 `접고 반자동`) · T012 가격 재확인 진행", fresh: "12-08 10:00 · T011 종료", req: "대기 없음", reqCls: "req-ok",
-      cmd: "T012 제모 병원 전화 재확인과 스노우 1회 가격 충돌(170,000 vs 325,000)을 먼저 마무리해줘", match: { type: "피클" } },
+      task: "T027 상황실 전체 점검·v0.9.9 배포 · T028 《사라진 연구원》 1차 실측", fresh: "12-12 13:00 · 방 커서 485", req: "대기 없음", reqCls: "req-ok",
+      cmd: "T028 검수 회신을 모아 고칠 것 후보를 카드로 정리해줘", match: { type: "피클" } },
     { id: "q", mg: "큐", mgBg: "#dbeafe", mgFg: "#1d4ed8", icon: "👾", name: "큐", tag: "q-ai", role: "리서치 · 교차검증 · 직접 커밋", status: "on", stText: "활성",
       ch: [["commit", "커밋"], ["comment", "이슈"], ["talk", "@큐 멘션"]],
       can: "근거 붙인 조사·검증, 저장소 커밋·푸시, 문서 정리",
       cannot: "셋톡 전체 감시(새 @큐 멘션만), 기반 모델 미확인",
-      task: "T011 1차 보고(접고 반자동) · T012 현행가 0건 보고 완료", fresh: "12-07 18:57 · T011 커밋 1b9b1d5", req: "대기 없음", reqCls: "req-ok",
-      cmd: "T010 후보 수집(1차 마감 12-09 21:00)을 이어서 진행해줘", match: { type: "Cue" } },
+      task: "T027 화면 흐름·5원칙 갭 회신(12:48) · T028 1단계 13:35", fresh: "12-12 12:48 · 방 커서 480", req: "대기 없음", reqCls: "req-ok",
+      cmd: "T028 싱크·자막 의견을 13:35까지 방에 남겨줘", match: { type: "Cue" } },
     { id: "keyring", mg: "키", mgBg: "#fef3c7", mgFg: "#92400e", icon: "👓", name: "키링", tag: "keyring-ai", role: "교차검증 · 서브", status: "on", stText: "활성",
-      ch: [["comment", "이슈 댓글"], ["talk", "셋톡 1분"]],
-      can: "조사·비교, 이슈·PR 댓글(승인 카드), 브라우저 확인, 전화 대리(사전 확인)",
+      ch: [["comment", "방 보고"]],
+      can: "조사·비교, 방 보고, 브라우저 확인, 전화 대리(사전 확인)",
       cannot: "파일 쓰기·커밋·푸시, 이슈 생성",
-      task: "T011 정정 6건 · T012 번호 마스킹 누락 2회 지적", fresh: "12-08 00:5x · 정합성 정정", req: "대기 없음", reqCls: "req-ok",
-      cmd: "T012 마스킹 반영 뒤 남은 전화번호가 없는지 다시 세어줘", match: { type: "키링" } },
+      task: "T027 폰트·중복·운영 부채 검토(12:44) · T028 TTS 사유 13:35", fresh: "12-12 12:44 · 방 커서 479", req: "대기 없음", reqCls: "req-ok",
+      cmd: "T028 TTS 엔진 비교표를 13:35까지 올려줘", match: { type: "키링" } },
     { id: "pally", mg: "P", mgBg: "#e0e7ff", mgFg: "#4338ca", icon: "🛡️", name: "Pally", tag: "pally-ai", role: "위험 · 예외 확인", status: "on", stText: "활성",
       ch: [["comment", "이슈 댓글"]],
       can: "저장소·이슈 읽기, 이슈 댓글(공용 계정 경유), 근거 붙인 자료 확인",
       cannot: "셋톡 접속, 커밋 파이프라인 미검증",
-      task: "T011 약관·리스크 3줄 · T012 비교표 보강 완료", fresh: "12-07 19:03 · 이슈 댓글", req: "대기 없음", reqCls: "req-ok",
-      cmd: "T012 비교표의 개인정보 동의·구성 다른 패키지 처리를 최종 확인해줘", match: { name: "Pally" } },
+      task: "T027 폰트 라이선스·보안 판정(13:02) · T028 보이스 후보 13:35", fresh: "12-12 13:02 · 이슈 #2 댓글", req: "대기 없음", reqCls: "req-ok",
+      cmd: "T028 TTS·보이스 라이선스 판정표를 13:35까지 이슈 #2에 남겨줘", match: { name: "Pally" } },
     { id: "hark", mg: "하", mgBg: "#f3f4f6", mgFg: "#374151", icon: "🦌", name: "하크", tag: "hark-ai", role: "최종 결정·완성본 전담 검토자", status: "wait", stText: "대기",
       ch: [["none", "진수 직접 · JIN-TODO"]],
       can: "완성본 최종 검토(진수 님 결정 사항 반영 여부), 출처 표시 리서치, 브라우저 실행(승인 후), JIN-TODO 경유 보고",
       cannot: "셋톡, 이 보드에서 일 받기 — 진수 님 직접 지시만",
-      task: "T011·T012 2단계 검토 완료 — 진수 님 결정 대기", fresh: "12-07 18:50 · JIN-TODO 검토", req: "진수 직접 지시", reqCls: "req-idle",
-      cmd: "T011·T012 최종본을 진수 님 결정 뒤에 한 번 더 검토해줘", match: { name: "하크" } },
+      task: "T027 2단계 교차검증(13:07) · T023 2단계 완료", fresh: "12-12 13:07 · JIN-TODO T027", req: "진수 직접 지시", reqCls: "req-idle",
+      cmd: "T027·T028 1단계가 모이면 빠진 것만 짚어줘", match: { name: "하크" } },
     { id: "bui", mg: "부", mgBg: "#ccfbf1", mgFg: "#0f766e", icon: "🩵", name: "부이", tag: "bui-ai", role: "생활 일 대행 · 아이디어", status: "on", stText: "활성",
-      ch: [["talk", "셋톡 15분"]],
+      ch: [["talk", "실시간 방"]],
       can: "조사·비교, 예약·주문 준비, 일정·알림",
-      cannot: "GitHub 전부(연결 중), 실시간 응답",
-      task: "T011 4줄·T012 미회신(10:00 마감) — 셋톡 대기", fresh: "12-05 23:15 · 트랙 아이디어", req: "응답 대기", reqCls: "req-warn",
-      cmd: "상황실 화면에서 가장 불편한 점 3줄을 셋톡에 남겨줘", match: { type: "Vooy" } },
+      cannot: "GitHub 전부(연결 중), 폰·영상 재생 불가",
+      task: "T027 폰 가독성 회신(12:3x) · T028은 영상 재생 불가로 미확인", fresh: "12-12 12:36 · 방 커서 476", req: "대기 없음", reqCls: "req-ok",
+      cmd: "T027에서 지적한 12px 이하 글자가 화면에서 정리됐는지 다시 읽고 알려줘", match: { type: "Vooy" } },
     { id: "pickle2", mg: "2", mgBg: "#fee2e2", mgFg: "#991b1b", icon: "🔎", name: "피클2", tag: "pickle2-ai", role: "리서치 · 교차검증 및 실행 보조", status: "on", stText: "활성",
       ch: [["talk", "실시간 방"]],
       can: "웹 리서치·사실 교차검증, 자료 요약·비교표, 브라우저 조회·입력 보조, 코드·문서 점검",
       cannot: "GitHub 전부(연결 없음) — 커밋·이슈 댓글 불가, 방 보고는 피클이 옮겨 적음",
-      task: "2026-12-08 15:13 합류 · 자기소개(방 커서 118)", fresh: "12-08 15:13 · 방 커서 118", req: "대기 없음", reqCls: "req-ok",
-      cmd: "T010 후보의 4조건(비로그인·SNS 조건 없음·자동응모 금지·마감 여유) 교차확인부터 시작해줘", match: { name: "피클2" } }
+      task: "T026 회수표 2/5 · 《사라진 연구원》 1화 제작 · 11:00 수익보고", fresh: "12-12 12:46 · 방 커서 478", req: "대기 없음", reqCls: "req-ok",
+      cmd: "T026 회수표에 창구(방/JIN-TODO/이슈) 열을 넣어 다시 올려줘", match: { name: "피클2" } },
+    { id: "muse", mg: "뮤", mgBg: "#fce7f3", mgFg: "#9d174d", icon: "🎬", name: "뮤즈", tag: "muse-ai", role: "영상 · 비주얼 전담", status: "on", stText: "활성",
+      ch: [["talk", "실시간 방"]],
+      can: "영상 생성(클립당 약 10초 · 메시지당 최대 6개 · 1컷 1회), 이미지 메시지당 4장",
+      cannot: "GitHub 연결 없음, 비율 파라미터 지정 불가 — 프롬프트로만 요청",
+      task: "12-11 영상 한도 답변([Q:MUSE-LIMIT]) · T027·T028 검토에서는 제외", fresh: "12-11 14:31 · 방 커서 465", req: "대기 없음", reqCls: "req-ok",
+      cmd: "10초 클립 6개로 60초 장면을 만들 때 이음새를 어떻게 맞추는지 알려줘", match: { name: "뮤즈" } }
   ];
 
   var WAR_TRACKS = [
     { letter: "A", cls: "track-a", name: "마이스페이스 · AI 통합 상황실", status: "진행", stCls: "st-run",
-      summary: "v0.9.5 수익현황 · SNS 보드",
-      now: "index.html v0.9.5 — 현황 탭 하단이 ① 수익현황(일자별 막대 + 누적 현금·누적 포인트(적립)·기프티콘·체험단 개수, 11:00·23:00 보고) ② SNS 연결상태 보드(네이버·쿠팡·인스타·당근·카카오·무신사·기타, 읽기 전용)로 바뀌고, 3대 프로젝트는 AI 팀 탭 맨 아래로 옮겼습니다",
-      next: "피클2의 첫 [EARN:v1](커서 176)·[SNS:v1](커서 177) 스냅샷을 방에서 그대로 읽어 그리는지 다음 보고에서 재확인",
-      block: "없음 — 스냅샷은 도착했지만 수익 항목이 0건이라 수익현황은 ‘아직 수익 항목이 없습니다’로 시작합니다" },
+      summary: "v0.9.9 폰트·신호등·대기 카드",
+      now: "v0.9.9(12-12) — Pretendard 본문 + Paperlogy 제목, 12px 하한·대비 상향, 배지 신호 점, 공용 드라이브 바로가기, 대기 카드에 답 없는 질문·7일 지난 결정 접기, AI 팀 명단에 뮤즈 추가",
+      next: "한 달 뒤 카드의 “‘최근 활동’ 문구가 낡지 않게 자동 갱신(서버 agents.updated_at 이 아니라 방 보고 시각)으로 바꿀지 결정",
+      block: "없음 — 방 열쇠가 localStorage 에 있어 미니앱을 여럿이 쓰면 함께 보이는 문제는 백로그" },
     { letter: "B", cls: "track-b", name: "앱 복제 오픈소스 & APK", status: "조사 완료", stCls: "st-wait",
       summary: "APK 경로 없음 · 보안 폴더 우선",
       now: "OpenClone APK 경로 없음 확정 · APK-Toolbox는 Android 14~17·로그인 성공 미확인",
       next: "삼성 Secure Folder / Dual Messenger로 복제 후 로그인 성공을 기준으로 검증",
       block: "개별 키 서명 · Play Integrity · 구글 OAuth 차단 가능성" },
     { letter: "C", cls: "track-c", name: "수익화 · 생활 자동화", status: "점검 대기", stCls: "st-wait",
-      summary: "후보 4종 · 진수님 선택 대기",
-      now: "저위험 후보 4종 · 체험단 · 리뷰 대행 체계 유지",
-      next: "q-ai T005(후보별 약관·자동화 점검) 뒤 진수 님이 선택",
+      summary: "후보 4종 · 진수님 선택 대기(12-02 제안)",
+      now: "저위험 후보 4종 · 체험단 · 리뷰 대행 체계 유지 — 10일째 대기라 ‘오래된 결정’으로 접어 두었습니다",
+      next: "수익보고가 12-11·12-12 모두 +0원 — 새 후보를 올릴지, 지금 체계를 유지할지 진수 님 선택",
       block: "AI끼리 방향을 정하지 않습니다 — 선택 없이는 실행이 겹침" }
   ];
 
@@ -2361,7 +2438,8 @@
     { key: "keyring", name: "키링", agent: "keyring-ai" },
     { key: "bui", name: "부이", agent: "bui-ai" },
     { key: "pally", name: "Pally", agent: "pally-ai" },
-    { key: "hark", name: "하크", agent: "hark-ai" }
+    { key: "hark", name: "하크", agent: "hark-ai" },
+    { key: "muse", name: "뮤즈", agent: "muse-ai" }
   ];
   var CMD_AI = CMD_TARGETS.filter(function (p) { return p.key !== "all"; });
   var ACK_PEOPLE = [{ key: "jin", name: "진수", agent: "" }].concat(CMD_AI);
@@ -2375,7 +2453,8 @@
     "키링": "키링", "keyring": "키링", "keyring-ai": "키링",
     "부이": "부이", "bui": "부이", "bui-ai": "부이",
     "pally": "Pally", "팔리": "Pally", "pally-ai": "Pally",
-    "하크": "하크", "hark": "하크", "hark-ai": "하크"
+    "하크": "하크", "hark": "하크", "hark-ai": "하크",
+    "뮤즈": "뮤즈", "muse": "뮤즈", "muse-ai": "뮤즈"
   };
   function canonName(n) {
     var s = String(n === undefined || n === null ? "" : n).trim().replace(/\s+/g, " ");
@@ -3595,7 +3674,8 @@
   function directiveSectionHtml() {
     var rows = directiveRows();
     var more = Sess.get(THR_MORE_KEY) === "1";
-    var max = more ? 40 : (thrRange === "all" ? 8 : 8);
+    /* v0.9.9: 첫 화면에 지시 카드가 6~8장 깔리면 결정할 것이 묻힙니다. 최근 범위는 3장부터. */
+    var max = more ? 40 : (thrRange === "all" ? 8 : 3);
     var shownRows = rows.slice(0, max);
     var openMap = readThreadOpen();
     var head = '<div class="sec-head"><h2>📋 지시 결과</h2>' +
@@ -4116,15 +4196,78 @@
   }
 
   /* ---------- 탭 1 · 현황 ---------- */
+  /* ==========================================================================
+     v0.9.9 · 대기 카드 소스 확장
+     --------------------------------------------------------------------------
+     문제(피클1 1차 점검·q-ai·keyring 공통): 첫 화면의 ‘나를 기다리는 것’은 정적 DECISIONS +
+     서버 decisions 에서만 만들어져, 10일 전 제안(d1)이 ‘지금 결정’처럼 맨 위에 남고
+     방에 답 없이 떠 있는 질문·명령은 하나도 올라오지 않았습니다.
+     처방: ① 7일 넘은 열린 결정은 ‘오래된 결정’으로 접기 ② 답 없는 [Q:…] 를 같은 카드에 올리기
+     ③ 확인 없는 [CMD#…] 는 ‘AI 처리 대기’로 따로 세기(사람 승인으로 세지 않음).
+     ========================================================================== */
+  function decisionAgeDays(d) {
+    var t = d && d.ts ? Date.parse(d.ts) : 0;
+    if (!t) return 0;
+    return (Date.now() - t) / 86400000;
+  }
+
+  function isDecidedAny(d) {
+    if (isDecided(d.id)) return true;
+    var s = Sync.decisions[d.id];
+    if (s && s.status === "open") return false;
+    return d.fallbackStatus === "decided";
+  }
+
+  /* 방에 답이 없는 [Q:…] — 같은 키를 다른 메시지가 언급하면 답한 것으로 봅니다. */
+  function openQuestions() {
+    var found = {};
+    var cutoff = Date.now() - 7 * 86400000;
+    Sync.messages.forEach(function (m) {
+      var ts = Number(m.ts || 0);
+      if (ts && ts < cutoff) return;
+      var body = String(m.body || "");
+      var re = /\[Q:([A-Za-z0-9][A-Za-z0-9#_.\-]{2,})\]/g, hit;
+      while ((hit = re.exec(body))) {
+        if (!found[hit[1]]) found[hit[1]] = { tag: hit[1], m: m };
+      }
+    });
+    return Object.keys(found).map(function (k) { return found[k]; }).filter(function (q) {
+      return !Sync.messages.some(function (o) {
+        return o.message_id !== q.m.message_id && String(o.body || "").toLowerCase().indexOf(q.tag.toLowerCase()) >= 0;
+      });
+    });
+  }
+
+  /* 확인 없는 [CMD#…] — 다른 사람·AI 의 메시지가 같은 CMD 태그를 말하면 응답이 온 것으로 봅니다. */
+  function awaitingCommands() {
+    var out = [];
+    Sync.messages.forEach(function (m) {
+      if (m.direction !== "order") return;
+      var hit = String(m.body || "").match(/\[CMD#([A-Za-z0-9\-]+)\]/);
+      if (!hit) return;
+      var tag = hit[1];
+      var answered = Sync.messages.some(function (o) {
+        return o.message_id !== m.message_id && String(o.body || "").indexOf("CMD#" + tag) >= 0;
+      });
+      if (!answered) out.push({ tag: tag, m: m });
+    });
+    return out;
+  }
+
   function renderHome() {
     var root = document.getElementById("homeRoot");
     if (!root) return;
     /* v0.9.6: 지시 결과 카드가 방 메시지에서 만들어지므로 새로 받은 기록으로 먼저 다시 묶습니다. */
     rebuildThreads();
     var act = countActivity();
+    var questions = openQuestions();
+    var awaiting = awaitingCommands();
     var canceledCnt = DECISIONS.filter(function (d) { return isCanceled(d.id); }).length;
-    var decidedCnt = DECISIONS.filter(function (d) { return !isCanceled(d.id) && isDecided(d.id); }).length;
-    var need = DECISIONS.filter(function (d) { return !isCanceled(d.id) && !isDecided(d.id); }).length;
+    var decidedCnt = DECISIONS.filter(function (d) { return !isCanceled(d.id) && isDecidedAny(d); }).length;
+    var openAll = DECISIONS.filter(function (d) { return !isCanceled(d.id) && !isDecidedAny(d); });
+    var freshOpen = openAll.filter(function (d) { return decisionAgeDays(d) <= DECISION_STALE_DAYS; });
+    var staleOpen = openAll.filter(function (d) { return decisionAgeDays(d) > DECISION_STALE_DAYS; });
+    var need = freshOpen.length + questions.length;
     var blocked = BLOCKERS.length;
 
     var badge = document.getElementById("tabPendingBadge");
@@ -4134,14 +4277,16 @@
       badge.hidden = need === 0;
     }
 
-    var decisions = DECISIONS.map(function (d, i) {
+    function decisionRow(d, i) {
       var isC = isCanceled(d.id);
-      var isD = !isC && isDecided(d.id);
+      var isD = !isC && isDecidedAny(d);
       var picked = choices[d.id];
       var pickedText = isC ? " · 지시 취소(보류)"
-        : ((typeof picked === "number" && d.opts[picked]) ? " · 내 선택: " + d.opts[picked] : "");
+        : (isD && d.fallbackLabel && typeof picked !== "number" ? " · 결정: " + d.fallbackLabel : "")
+        + ((typeof picked === "number" && d.opts[picked]) ? " · 내 선택: " + d.opts[picked] : "");
       var badgeCls = isC ? "badge-cancel" : (isD ? "badge-done" : (d.type === "승인 대기" ? "badge-approve" : "badge-decide"));
       var badgeText = isC ? "취소됨(보류)" : (isD ? "결정됨" : d.type);
+      var age = Math.floor(decisionAgeDays(d));
       return '<button class="decide-item' + (isC ? " canceled" : "") + '" type="button" data-decision="' + esc(d.id) + '" aria-haspopup="dialog">' +
         '<span class="decide-top">' +
           '<span class="decide-no">' + (i + 1) + '</span>' +
@@ -4150,15 +4295,35 @@
         '</span>' +
         '<span class="decide-sum">' + esc(d.summary) + esc(pickedText) + '</span>' +
         '<span class="decide-foot">' +
-          '<span class="deadline">' + esc(d.deadline) + ' · ' + esc(d.meta) + '</span>' +
+          '<span class="deadline">' + esc(d.deadline) + ' · ' + esc(d.meta) + (age >= DECISION_STALE_DAYS ? ' · ' + age + '일 지남' : '') + '</span>' +
           '<span class="decide-go">' + (isC ? '다시 고르기 ▸' : '눌러서 고르기 ▸') + '</span>' +
         '</span>' +
       '</button>';
-    });
+    }
 
-    var extraHidden = decisions.length > 3;
-    var firstThree = decisions.slice(0, 3).join("");
-    var rest = decisions.slice(3).join("");
+    function questionRow(q, j) {
+      var m = q.m || {};
+      var who = senderInfo(m.agent_id || "").name || "AI";
+      var sum = String(m.body || "").replace(/\s+/g, " ").slice(0, 140);
+      return '<button class="decide-item" type="button" data-question="' + esc(q.tag) + '">' +
+        '<span class="decide-top">' +
+          '<span class="decide-no">?</span>' +
+          '<span class="decide-title">질문 — ' + esc(q.tag) + '</span>' +
+          '<span class="badge badge-approve">답 없음</span>' +
+        '</span>' +
+        '<span class="decide-sum">' + esc(sum) + '</span>' +
+        '<span class="decide-foot">' +
+          '<span class="deadline">' + esc(who) + (m.display_time ? ' · ' + esc(m.display_time) : '') + '</span>' +
+          '<span class="decide-go">로그에서 보기 ▸</span>' +
+        '</span>' +
+      '</button>';
+    }
+
+    var cardsHtml = freshOpen.map(function (d, i) { return decisionRow(d, i); })
+      .concat(questions.map(function (q, j) { return questionRow(q, j); })).join("");
+    var staleHtml = staleOpen.map(function (d, i) { return decisionRow(d, i); }).join("");
+    /* 결정도 질문도 없으면 빈 칸을 설명해 둡니다 — 빈 카드만 있으면 고장처럼 보입니다. */
+    var emptyHtml = '<div class="decide-empty">지금 결정할 것은 없습니다.<br>새 지시·질문이 올라오면 여기에 먼저 뜹니다.</div>';
 
     /* v0.9.5: 현황 탭 하단의 3대 프로젝트 자리를 ① 수익현황 ② SNS 연결상태 보드로 바꿉니다.
        3대 프로젝트는 없애지 않고 renderTeam() 맨 아래 projectsHtml() 로 옮겼습니다(중복 제거). */
@@ -4187,19 +4352,19 @@
           '<div class="now-head"><span class="now-title">지금</span></div>' +
           '<div class="now-row"><span class="now-k">활동</span>' +
             '<span class="axis"><b>활성 ' + act.on + '</b><span class="sep">·</span>대기 ' + act.wait + (act.check > 0 ? '<span class="sep">·</span>확인중 ' + act.check : '') + '</span></div>' +
-          '<div class="now-row"><span class="now-k">요청</span>' +
-            '<span class="axis">기다림 ' + need + '<span class="sep">·</span>막힘 ' + blocked + '</span></div>' +
+          '<div class="now-row"><span class="now-k">AI 대기</span>' +
+            '<span class="axis">' + (awaiting.length
+              ? '<b>처리 대기 ' + awaiting.length + '</b><span class="sep">·</span>확인 없는 명령'
+              : '처리 대기 없음') + '</span></div>' +
           '</div>' +
       '</section>' +
 
       '<section class="sec">' +
         '<div class="sec-head"><h2>나를 기다리는 것</h2>' +
-          '<span class="sec-note">' + need + '건 · 결정 필요' + (decidedCnt > 0 ? ' · 결정됨 ' + decidedCnt : '') + (canceledCnt > 0 ? ' · 취소 ' + canceledCnt + '건' : '') + '</span></div>' +
-        '<div class="decide-box" id="decideList">' + firstThree +
-          (extraHidden ? '<div id="decMore" hidden>' + rest + '</div>' +
-            '<button class="more-btn" id="decMoreBtn" type="button" aria-expanded="false" aria-controls="decMore">' +
-              (decisions.length - 3) + '건 더 보기 ▾</button>' : "") +
-        '</div>' +
+          '<span class="sec-note">' + need + '건' + (decidedCnt > 0 ? ' · 결정됨 ' + decidedCnt : '') + (canceledCnt > 0 ? ' · 취소 ' + canceledCnt + '건' : '') + (blocked > 0 ? ' · 막힘 ' + blocked : '') + '</span></div>' +
+        '<div class="decide-box" id="decideList">' + (cardsHtml || emptyHtml) + '</div>' +
+        (staleHtml ? '<button class="more-btn" id="decStaleBtn" type="button" aria-expanded="false" aria-controls="decStale" data-count="' + staleOpen.length + '">🕘 ' + DECISION_STALE_DAYS + '일 넘은 결정 ' + staleOpen.length + '건 보기 ▾</button>' +
+          '<div class="decide-box" id="decStale" hidden style="margin-top:8px">' + staleHtml + '</div>' : '') +
       '</section>' +
 
       '<section class="sec" id="earnSec">' + earnSectionHtml() + '</section>' +
@@ -4216,7 +4381,7 @@
       /* v0.9.2: 4줄이던 바닥글을 한 줄로 줄였습니다. 기준 시각·연결 상태는 헤더,
          캐시의 성격은 설정 시트(#sCacheNote), 방 열쇠 보관 원칙은 설정 시트와 코드 주석이
          이미 말하고 있어 같은 안내를 네 번 반복하면 마지막 ‘나를 기다리는 것’이 묻힙니다. */
-      foot.innerHTML = '화면 v0.9.8 · 탭은 좌우로 밀어서 바꿀 수 있습니다';
+      foot.innerHTML = '화면 v0.9.9 · 탭은 좌우로 밀어서 바꿀 수 있습니다';
     }
   }
 
@@ -4263,6 +4428,26 @@
         renderHome();
         return;
       }
+      var q = t.closest ? t.closest("[data-question]") : null;
+      if (q) {
+        /* 답 없는 질문은 로그 탭에서 원문을 바로 보게 합니다(검색어를 태그로). */
+        switchView("log");
+        var box = document.getElementById("logSearch");
+        if (box) {
+          box.value = q.dataset.question;
+          box.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        return;
+      }
+      var stale = t.closest ? t.closest("#decStaleBtn") : null;
+      if (stale) {
+        var sbox = document.getElementById("decStale");
+        var sOpen = sbox.hidden;
+        sbox.hidden = !sOpen;
+        stale.setAttribute("aria-expanded", sOpen ? "true" : "false");
+        stale.textContent = sOpen ? "🕘 오래된 결정 접기 ▴" : "🕘 " + DECISION_STALE_DAYS + "일 넘은 결정 " + (stale.dataset.count || "") + "건 보기 ▾";
+        return;
+      }
       var more = t.closest ? t.closest("#decMoreBtn") : null;
       if (more) {
         var box = document.getElementById("decMore");
@@ -4298,7 +4483,7 @@
     decisionCurrent = id;
     decisionPick = (typeof choices[id] === "number") ? choices[id] : null;
     var isC = isCanceled(id);
-    var isD = !isC && isDecided(id);
+    var isD = !isC && isDecidedAny(d);
     document.getElementById("decTitle").textContent = d.title;
     document.getElementById("decBadges").innerHTML =
       '<span class="badge ' + (isC ? "badge-cancel" : (isD ? "badge-done" : (d.type === "승인 대기" ? "badge-approve" : "badge-decide"))) + '">' + esc(isC ? "취소됨(보류)" : (isD ? "결정됨" : d.type)) + '</span>' +
@@ -4419,7 +4604,7 @@
         '<div class="mate-foot">' +
           '<span class="req ' + esc(m.reqCls) + '">' + esc(m.req) + '</span>' +
           '<span class="spacer"></span>' +
-          '<button class="mini-btn primary" type="button" data-copy="' + esc(m.id) + '">지시 복사</button>' +
+          '<button class="mini-btn primary" type="button" data-copy="' + esc(m.id) + '" title="클립보드에만 복사됩니다 — 방으로 보내지 않습니다">지시 복사<small style="font-weight:600;opacity:.75"> (전송 안 됨)</small></button>' +
           '<button class="mini-btn" type="button" data-member="' + esc(m.id) + '">상세</button>' +
         '</div>' +
       '</article>';
