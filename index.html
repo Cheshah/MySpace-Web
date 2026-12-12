@@ -4,13 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>마이스페이스 · AI 통합 상황실</title>
-<!-- v0.9.10 · 「📋 지시 결과」는 요약 3요소(내 지시·답장 요약·진행 현황)만, 원문은 「📜 로그에서 원문 보기」로 로그 탭에.
+<!-- v0.9.11 · ① 어느 탭을 보고 있어도 상단에 「결정 대기 N건 · 보러 가기」 얇은 고정 배너
+     ② 최근 활동이 24시간을 넘긴 AI 팀원은 흐림 + 「24h+ 무응답」 배지
+     ③ 제목 Paperlogy 는 700·800 두 굵기만 받도록 경량화(동적 서브셋 CSS 770KB → @font-face 2줄)
+v0.9.10 · 「📋 지시 결과」는 요약 3요소(내 지시·답장 요약·진행 현황)만, 원문은 「📜 로그에서 원문 보기」로 로그 탭에.
      v0.9.9 · 웹폰트: 본문 Pretendard(가변·동적 서브셋) + 제목 Paperlogy — 둘 다 SIL OFL 1.1(상업용 무료).
      파일을 저장소에 넣지 않고 CDN 에서 이름만 불러옵니다. mini-app 화면은 네트워크가 막혀 있어
-     이 링크가 닿지 않지만, 그쪽은 앱이 Pretendard 를 직접 제공하므로 같은 이름으로 같은 글꼴이 나옵니다. -->
+     이 링크가 닿지 않지만, 그쪽은 앱이 Pretendard·JetBrains Mono·Hahmlet 를 직접 제공하므로
+     같은 font-family 이름이 내장 글꼴로 그대로 이어집니다(아래 --font-body·--font-display 참고). -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/subsets/Paperlogy-dynamic-subset.css">
+<!-- v0.9.11 · Paperlogy 는 제목에 쓰는 700(Bold)·800(ExtraBold) 두 굵기만 받습니다.
+     v0.9.10 까지는 fonts-archive 의 동적 서브셋 CSS 한 장(770,097B)을 통째로 받았는데,
+     실제로 쓰는 굵기는 둘뿐이었습니다. woff2 두 개(163,844B + 158,768B)는 한글 11,172자를
+     모두 담고 있어(실측: 이 화면의 한글 646자 누락 0) 제목이 깨지지 않습니다. -->
+<style>
+  @font-face { font-family: "Paperlogy"; font-weight: 700; font-style: normal; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-7Bold.woff2") format("woff2"); }
+  @font-face { font-family: "Paperlogy"; font-weight: 800; font-style: normal; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-8ExtraBold.woff2") format("woff2"); }
+</style>
 <style>
   :root {
     --bg: #f5f6f8;
@@ -34,7 +47,10 @@
     --r: 13px;
     --sh: 0 1px 2px rgba(16, 24, 40, 0.05), 0 10px 30px -22px rgba(16, 24, 40, 0.4);
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    /* v0.9.9 글꼴 토큰 — 본문 Pretendard, 제목 Paperlogy(둘 다 SIL OFL 1.1). */
+    /* v0.9.9 글꼴 토큰 — 본문 Pretendard, 제목 Paperlogy(둘 다 SIL OFL 1.1).
+       v0.9.11: 미니앱(네트워크 차단)에서는 앞의 두 이름(Paperlogy·Pretendard Variable)이
+       로드되지 않으므로 다음 차례인 Pretendard(앱 내장)·system-ui 로 자동 대체됩니다.
+       그래서 웹과 미니앱이 같은 파일 한 벌로 각자의 내장 글꼴을 씁니다. */
     --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     --font-display: "Paperlogy", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   }
@@ -108,9 +124,34 @@
   .sync-line b { color: var(--ink-2); font-weight: 700; }
   .sync-sep { color: var(--ink-3); }
 
+  /* ---------- 결정 대기 상단 고정 배너 (v0.9.11) ----------
+     어느 탭을 보고 있어도 「결정 대기 N건」이 보이게 얇게 붙입니다. 배너가 뜨면 탭 막대는
+     그 아래에 붙도록 sticky top 을 --banner-h 만큼 내립니다(JS 가 높이를 재서 넣습니다). */
+  .dec-banner {
+    display: flex; align-items: center; gap: 7px; width: 100%; min-height: 38px;
+    margin: 0; padding: 0 12px; border: 0; border-radius: 11px;
+    background: var(--red-soft); color: var(--red);
+    font-family: inherit; font-size: 12.5px; font-weight: 800; text-align: left; cursor: pointer;
+    box-shadow: 0 6px 16px -12px rgba(16, 24, 40, 0.55);
+  }
+  /* sticky 은 배너 자체가 아니라 감싸는에 — 배너 아래 8px 여백까지 같은 배경으로
+     펴 두어야 스크롤할 때 배너와 탭 사이다이로 내용이 비쳐 보이지 않습니다. */
+  .top-sticky {
+    position: sticky; top: 0; z-index: 40;
+    margin: 0; padding-bottom: 8px; background: var(--bg);
+  }
+  .top-sticky[hidden] { display: none !important; }
+  .dec-banner[hidden] { display: none !important; }
+  .dec-banner .db-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+  .dec-banner b { font-family: var(--mono); font-size: 13px; }
+  .dec-banner .db-go { margin-left: auto; font-weight: 700; opacity: 0.85; white-space: nowrap; }
+  .dec-banner:active { background: var(--red); color: #fff; }
+  /* 배너가 붙으면 그 아래로 당겨 온 ‘나를 기다리는 것’ 제목이 가리지 않게 여백을 줍니다. */
+  #waitSec { scroll-margin-top: calc(var(--banner-h, 0px) + 64px); }
+
   /* ---------- tabs ---------- */
   .tabs {
-    position: sticky; top: 0; z-index: 30;
+    position: sticky; top: var(--banner-h, 0px); z-index: 30;
     display: flex; gap: 4px; padding: 6px; margin: 0 -4px 16px;
     background: var(--bg); border-radius: 16px;
   }
@@ -157,7 +198,7 @@
   .now-title { font-size: 13px; font-weight: 800; letter-spacing: 0.02em; }
   .now-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
   .now-k {
-    flex-shrink: 0; width: 32px; padding-top: 2px; font-size: 12px; font-weight: 800; color: var(--ink-3);
+    flex-shrink: 0; min-width: 32px; padding-top: 2px; font-size: 12px; font-weight: 800; color: var(--ink-3); white-space: nowrap;
   }
   .axis { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink-2); line-height: 1.55; }
   .axis b { color: var(--ink); font-weight: 800; }
@@ -392,6 +433,14 @@
   .mate-task span:last-child { min-width: 0; word-break: break-word; }
   .mate-fresh { margin-top: 7px; font-size: 12px; color: var(--ink-3); line-height: 1.5; word-break: break-word; }
   .mate-foot { display: flex; align-items: center; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+  /* v0.9.11 · 24시간 넘게 활동이 없는 팀원 — 카드 내용만 흐리게 하고
+     「24h+ 무응답」 배지와 버튼(지시 복사·상세)은 또렷하게 남깁니다. */
+  .mate.stale { box-shadow: none; border: 1px dashed var(--line); }
+  .mate.stale .mono-badge, .mate.stale .mate-name, .mate.stale .mate-tag,
+  .mate.stale .mate-role, .mate.stale .mate-task, .mate.stale .mate-fresh,
+  .mate.stale .st, .mate.stale .req { opacity: 0.42; }
+  .mate-dim { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 9px 0 0; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+  .badge-dim { background: var(--red-soft); color: var(--red); }
   .req { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
   .req-ok { background: var(--green-soft); color: var(--green); }
   .req-idle { background: var(--bg); color: var(--ink-2); }
@@ -887,6 +936,15 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="app">
+  <!-- v0.9.11 · 전 탭 공통 상단 고정 배너 — 결정 대기(질문 포함)가 1건 이상일 때만 JS 가 hidden 을 풉니다.
+       누르면 현황 탭의 ‘나를 기다리는 것’으로 바로 갑니다. -->
+  <div class="top-sticky" id="topSticky" hidden>
+    <button class="dec-banner" id="decBanner" type="button" aria-label="결정 대기 건 보러 가기">
+      <span class="db-dot" aria-hidden="true"></span><span class="db-txt">결정 대기 <b id="decBannerN">0</b>건</span>
+      <span class="db-go">보러 가기 ›</span>
+    </button>
+  </div>
+
   <!-- 오프라인 캐시 배너 — Sync.state 가 'cache' 일 때만 JS 가 hidden 을 풉니다. -->
   <div class="cache-banner" id="cacheBanner" hidden role="status" aria-live="polite">
     <div class="cache-banner-row">
@@ -901,7 +959,7 @@
       <div class="brand">
         <span class="logo" aria-hidden="true">∞</span>
         <span>마이스페이스</span>
-        <span class="ver" title="v0.9.10 — 지시 결과 카드를 간략 요약 3요소(내 지시 · 답장 요약 · 진행 현황)로 개편, 최근 답변 원문 중복 제거 · 「📜 로그에서 원문 보기」 버튼 추가(로그 탭에서 그 지시만 필터·펌침) · 배정 표·티켓 태그가 카드 제목으로 뜨던 문제 정정 · v0.9.9 폰트·신호등·대비 그대로">v0.9.10</span>
+        <span class="ver" title="v0.9.11 — 어느 탭에서든 상단에 「결정 대기 N건 · 보러 가기」 고정 배너 · 최근 활동이 24시간 넘은 AI 팀원 흐림 + 「24h+ 무응답」 배지 · 제목 Paperlogy 700·800 두 굵기만 경량 로드(동적 서브셋 770KB → woff2 2개 322KB) · v0.9.10 지시 결과 3요소 요약·로그에서 원문 보기·공유 폴더 바로가기·신호등 배지 그대로">v0.9.11</span>
       </div>
       <a class="drive-top" href="https://drive.google.com/drive/folders/1VFuy_GAesEDpuZD7YmXZMpCko_9pFm_v" target="_blank" rel="noopener noreferrer" title="AI-상황실-공유 — 구글 드라이브">📁 공유 폴더</a>
     </div>
@@ -4612,6 +4670,20 @@
     return out;
   }
 
+  /* v0.9.11 — 전 탭 상단 고정 배너.
+     현황 탭의 배지(tabPendingBadge)와 같은 숫자를 쓰되, 다른 탭을 보고 있어도 보이게 합니다.
+     배너가 뜨면 탭 막대가 그 아래에 붙도록 높이(+아래 여백 8px)를 --banner-h 로 넘깁니다. */
+  function updateDecBanner(n) {
+    var el = document.getElementById("decBanner");
+    if (!el) return;
+    var wrap = document.getElementById("topSticky") || el;
+    var num = document.getElementById("decBannerN");
+    if (num) num.textContent = String(n);
+    wrap.hidden = !(n > 0);
+    var h = wrap.hidden ? 0 : Math.round(wrap.offsetHeight);
+    document.documentElement.style.setProperty("--banner-h", h + "px");
+  }
+
   function renderHome() {
     var root = document.getElementById("homeRoot");
     if (!root) return;
@@ -4634,6 +4706,7 @@
       badge.setAttribute("aria-label", "나를 기다리는 항목 " + need + "건");
       badge.hidden = need === 0;
     }
+    updateDecBanner(need);
 
     function decisionRow(d, i) {
       var isC = isCanceled(d.id);
@@ -4717,7 +4790,7 @@
           '</div>' +
       '</section>' +
 
-      '<section class="sec">' +
+      '<section class="sec" id="waitSec">' +
         '<div class="sec-head"><h2>나를 기다리는 것</h2>' +
           '<span class="sec-note">' + need + '건' + (decidedCnt > 0 ? ' · 결정됨 ' + decidedCnt : '') + (canceledCnt > 0 ? ' · 취소 ' + canceledCnt + '건' : '') + (blocked > 0 ? ' · 막힘 ' + blocked : '') + '</span></div>' +
         '<div class="decide-box" id="decideList">' + (cardsHtml || emptyHtml) + '</div>' +
@@ -4739,7 +4812,7 @@
       /* v0.9.2: 4줄이던 바닥글을 한 줄로 줄였습니다. 기준 시각·연결 상태는 헤더,
          캐시의 성격은 설정 시트(#sCacheNote), 방 열쇠 보관 원칙은 설정 시트와 코드 주석이
          이미 말하고 있어 같은 안내를 네 번 반복하면 마지막 ‘나를 기다리는 것’이 묻힙니다. */
-      foot.innerHTML = '화면 v0.9.10 · 탭은 좌우로 밀어서 바꿀 수 있습니다';
+      foot.innerHTML = '화면 v0.9.11 · 탭은 좌우로 밀어서 바꿀 수 있습니다';
     }
   }
 
@@ -4929,6 +5002,19 @@
   }
 
   /* ---------- 탭 2 · AI 팀 ---------- */
+  /* v0.9.11 — 마지막 활동 시각 파싱.
+     WAR_MEMBERS 의 fresh 는 “12-12 13:00 · 방 커서 485”처럼 글로 적힌 표시용 값입니다.
+     연도는 관제표 기준 시각(WAR_UPDATED)에서 가져오고, 읽지 못하면 0(모름)으로 두어
+     잘못 흐리게 만들지 않습니다. */
+  var STALE_HOURS = 24;
+  function lastActiveAt(fresh) {
+    var m = String(fresh || "").match(/(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+    if (!m) return 0;
+    var y = Number(String(WAR_UPDATED).slice(0, 4)) || new Date().getFullYear();
+    var d = new Date(y, Number(m[1]) - 1, Number(m[2]), Number(m[3]), Number(m[4]));
+    return isNaN(d.getTime()) ? 0 : d.getTime();
+  }
+
   function renderTeam() {
     var root = document.getElementById("teamRoot");
     if (!root) return;
@@ -4949,13 +5035,20 @@
 
     var rows = list.map(function (m) {
       var stCls = m.status === "on" ? "st-run" : "st-wait";
-      return '<article class="mate" data-status="' + esc(m.status) + '">' +
+      /* v0.9.11 — 카드의 ‘최근’ 앞머리(MM-DD HH:MM)를 읽어 24시간이 넘었는지 봅니다.
+         서버 agents.updated_at 이 아니라 방 보고 시각을 글로 적은 값이라 추정치이고,
+         24시간을 넘으면 카드를 흐리게 하고 「24h+ 무응답」 배지를 달아 한눈에 구분합니다. */
+      var lastAt = lastActiveAt(m.fresh);
+      var staleH = lastAt ? Math.floor((Date.now() - lastAt) / 3600000) : 0;
+      var stale = staleH >= STALE_HOURS;
+      return '<article class="mate' + (stale ? " stale" : "") + '" data-status="' + esc(m.status) + '">' +
         '<div class="mate-top">' +
           '<span class="mono-badge" style="background:' + esc(m.mgBg) + ';color:' + esc(m.mgFg) + '" aria-hidden="true">' + esc(m.mg) + '</span>' +
           '<span class="mate-id"><span class="mate-name">' + esc(m.name) + '</span>' +
             '<span class="mate-tag">@' + esc(m.tag) + '</span></span>' +
           '<span class="st ' + stCls + '">' + esc(m.stText) + '</span>' +
         '</div>' +
+        (stale ? '<p class="mate-dim"><span class="badge badge-dim">24h+ 무응답</span>마지막 활동 ' + staleH + '시간 전 — 확인이 필요합니다</p>' : '') +
         '<p class="mate-role">' + esc(m.role) + '</p>' +
         '<div class="mate-task"><span class="lbl">맡은 일</span><span>' + esc(m.task) + '</span></div>' +
         '<div class="mate-fresh">최근 ' + esc(m.fresh) + '</div>' +
@@ -5972,6 +6065,14 @@
     bd.addEventListener("click", function (e) {
       if (e.target === bd) bd.classList.remove("open");
     });
+  });
+
+  /* v0.9.11 — 상단 배너를 누르면 현황 탭의 ‘나를 기다리는 것’으로 바로 이동합니다. */
+  var decBannerEl = document.getElementById("decBanner");
+  if (decBannerEl) decBannerEl.addEventListener("click", function () {
+    if (currentView !== "home") switchView("home");
+    var sec = document.getElementById("waitSec");
+    if (sec) sec.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   });
 
   document.getElementById("mainTabs").addEventListener("click", function (e) {
